@@ -59,7 +59,7 @@
 			<span class="em">belong?</span>
 		</h1>
 		<p class="deck">
-			How age, community space, and belonging shape mental health in Toronto, and places that can change this.
+			How age, community space, and belonging impact mental health in Toronto, and places that can change this.
 		</p>
 		<p class="mono byline">By Benny Konishi and Anastasiia Lemish</p>
 		<ul class="meta mono" aria-label="Data sources">
