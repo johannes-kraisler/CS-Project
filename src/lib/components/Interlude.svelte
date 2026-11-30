@@ -11,11 +11,12 @@
 	 * over a faint full-width Toronto sketch with two yellow crayon stars (like the title page).
 	 * It rises in, the stars draw themselves, and the words get highlighted once it is in view.
 	 * A newline (\n) in `text` forces a line break; `highlight` works as in WordReveal.
-	 * `small` uses slightly smaller lettering, for longer statements; `lower` sits the text a bit lower.
-	 * @type {{ text: string, highlight?: 'all' | 'last-line' | 'none' | 'marked', small?: boolean, lower?: boolean, children?: import('svelte').Snippet }}
+	 * `medium` uses a little smaller lettering; `small` smaller still, for longer statements;
+	 * `lower` sits the text a bit lower.
+	 * @type {{ text: string, highlight?: 'all' | 'last-line' | 'none' | 'marked', medium?: boolean, small?: boolean, lower?: boolean, children?: import('svelte').Snippet }}
 	 */
 	// `children` (optional) is shown under the statement, e.g. a figure
-	let { text, highlight = 'last-line', small = false, lower = false, children } = $props();
+	let { text, highlight = 'last-line', medium = false, small = false, lower = false, children } = $props();
 
 	const reveal = new Tween(0, { duration: 2000, easing: cubicInOut });
 
@@ -51,7 +52,7 @@
 	</svg>
 
 	<div class="content">
-		<p class="statement" class:small><WordReveal {text} progress={reveal.current} start={0} end={1} {highlight} /></p>
+		<p class="statement" class:medium class:small><WordReveal {text} progress={reveal.current} start={0} end={1} {highlight} /></p>
 		{@render children?.()}
 	</div>
 </section>
@@ -93,6 +94,9 @@
 		transition:
 			opacity 800ms var(--ease-out),
 			transform 900ms var(--ease-out);
+	}
+	.statement.medium {
+		font-size: min(6.75rem, 7.2vw);
 	}
 	.statement.small {
 		font-size: min(5.5rem, 5vw);
@@ -162,6 +166,9 @@
 	@media (max-width: 700px) {
 		.statement {
 			font-size: 2.6rem;
+		}
+		.statement.medium {
+			font-size: 2.3rem;
 		}
 		.statement.small {
 			font-size: 2rem;

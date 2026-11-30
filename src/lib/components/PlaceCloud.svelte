@@ -16,9 +16,12 @@
 	let { rows, total, column } = $props();
 	let popped = $state(false); // bubbles pop in, largest first, the first time the cloud is seen
 
-	const W = 640;
-	const H = 460;
-	const MARGIN = 34;
+	const W = 760;
+	const H = 580;
+	// Free border around the cluster for the "you are here" label: wide at the sides, slim at
+	// the top and bottom, so the bubbles can use the full height
+	const MX = 90;
+	const MY = 34;
 
 	// Display names and colours come from the shared list, so the map uses the same ones
 	const styleOf = placeStyle;
@@ -40,17 +43,25 @@
 		const root = hierarchy({ children: categories }).sum((/** @type {any} */ d) => d.count ?? 0);
 		/** @type {any} */
 		// A free margin around the bubbles leaves room for the "you are here" label at the edges
-		const layout = pack().size([W - 2 * MARGIN, H - 2 * MARGIN]);
-		return layout
-			.padding(8)(root)
-			.leaves()
-			.map((/** @type {any} */ n) => ({ ...n.data, x: n.x + MARGIN, y: n.y + MARGIN, r: n.r, ...styleOf(n.data.category) }));
+		const layout = pack().size([W - 2 * MX, H - 2 * MY]);
+		/** @type {any[]} */
+		const leaves = layout.padding(8)(root).leaves();
+		// d3.pack fits a circle into the box, so the cluster leaves empty space around it. Scale it up
+		// until its outer edge touches the box, then centre it, so the bubbles are as big as they can be.
+		const x0 = Math.min(...leaves.map((n) => n.x - n.r));
+		const x1 = Math.max(...leaves.map((n) => n.x + n.r));
+		const y0 = Math.min(...leaves.map((n) => n.y - n.r));
+		const y1 = Math.max(...leaves.map((n) => n.y + n.r));
+		const k = Math.min((W - 2 * MX) / (x1 - x0), (H - 2 * MY) / (y1 - y0));
+		const dx = (W - k * (x1 - x0)) / 2 - k * x0;
+		const dy = (H - k * (y1 - y0)) / 2 - k * y0;
+		return leaves.map((n) => ({ ...n.data, x: k * n.x + dx, y: k * n.y + dy, r: k * n.r, ...styleOf(n.data.category) }));
 	});
 
 	/** Split a label into one to three lines of roughly equal length. @param {string} s */
 	const lines = (s) => {
 		const words = s.split(' ');
-		if (words.length < 3 && s.length < 14) return [s];
+		if (words.length < 2 || (words.length < 3 && s.length < 10)) return [s];
 		const n = s.length > 18 && words.length >= 3 ? 3 : 2;
 		const target = s.length / n;
 		/** @type {string[]} */
@@ -136,8 +147,8 @@
 		<svg viewBox="0 0 {W} {H}" role="img" aria-label="Bubble chart of favourite place types: {bubbles.map((b) => `${b.name} ${b.count}`).join(', ')}">
 			{#each bubbles as b, bi (b.category)}
 				{@const longest = Math.max(...lines(b.name).map((l) => l.length))}
-				<!-- Font size: grows with the bubble, but never wider than ~80% of its diameter (≈0.58em per character). -->
-				{@const fs = Math.max(8, Math.min(22, b.r / 3.6, (b.r * 1.6) / (longest * 0.58)))}
+				<!-- Font size: grows with the bubble, but never wider than ~85% of its diameter (≈0.58em per character). -->
+				{@const fs = Math.max(10, Math.min(24, b.r / 3, (b.r * 1.7) / (longest * 0.58)))}
 				<g
 					style:--i={bi}
 					class="bubble"
@@ -164,7 +175,7 @@
 							dominant-baseline="middle">{line}</text
 						>
 					{/each}
-					<text class="n" y={(lines(b.name).length / 2) * fs * 1.1 + 4} font-size={Math.max(10, fs * 0.75)} text-anchor="middle" dominant-baseline="middle">
+					<text class="n" y={(lines(b.name).length / 2) * fs * 1.1 + 4} font-size={Math.max(11, fs * 0.78)} text-anchor="middle" dominant-baseline="middle">
 						{b.count} {b.count === 1 ? 'student' : 'students'}
 					</text>
 					<title>{b.name}: {b.count}</title>
@@ -235,7 +246,7 @@
 		display: block;
 		width: 100%;
 		height: auto;
-		max-height: 56vh;
+		max-height: 64vh;
 		overflow: visible;
 	}
 	.bubble {
@@ -257,7 +268,7 @@
 		opacity: 1;
 	}
 	.bubble circle {
-		fill: color-mix(in srgb, var(--c) 30%, var(--surface));
+		fill: color-mix(in srgb, var(--c) 45%, var(--surface));
 		stroke: var(--ink);
 		stroke-width: 2;
 		filter: url(#sketch);
@@ -270,7 +281,7 @@
 	}
 	.bubble:hover circle,
 	.bubble.sel circle {
-		fill: color-mix(in srgb, var(--c) 40%, var(--surface));
+		fill: color-mix(in srgb, var(--c) 58%, var(--surface));
 	}
 	.bubble.sel circle,
 	.bubble:focus-visible circle {
@@ -283,8 +294,10 @@
 		font-weight: 600;
 		pointer-events: none;
 	}
+	/* Counts are lighter than the names, but still about 4.6:1 on the darkest (blue) bubble */
 	.n {
-		fill: var(--muted);
+		fill: color-mix(in srgb, var(--ink) 25%, var(--muted));
+		font-weight: 400;
 		font-variant-numeric: tabular-nums;
 		pointer-events: none;
 	}

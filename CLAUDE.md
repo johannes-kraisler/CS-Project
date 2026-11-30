@@ -4,7 +4,7 @@ Guidance for working on this project. Read it before making changes.
 
 ## Project overview
 
-**Wellbeing and Belonging by Age** is a scrollytelling website about mental health, sense of
+**Wellbeing and Belonging in Toronto** is a scrollytelling website about mental health, sense of
 belonging and Third Places in Toronto. It is a University of Toronto course project, built with
 SvelteKit (Svelte 5), D3 and scrollama, in a hand-drawn "sketchbook" style.
 
@@ -25,7 +25,18 @@ npm run dev -- --open      # http://localhost:5173
 npm run build && npm run preview
 ```
 
-Type-check with `npx svelte-check --threshold error`. The project currently has **16
+### Deploying (GitHub Pages)
+
+The site is a static build (`@sveltejs/adapter-static`) published at
+https://johannes-kraisler.github.io/CS-Project/. `.github/workflows/deploy.yml` builds and deploys it
+on every push to `main`; a repo admin must set **Settings → Pages → Source: GitHub Actions** once.
+
+- Production builds use the base path `/CS-Project` (`vite.config.js`); `npm run dev` stays at `/`.
+  `npm run preview` serves the build at http://localhost:4173/CS-Project/.
+- Load files from `static/` with `asset('file.csv')` from `$app/paths` (no leading slash), never a
+  bare `'/file.csv'`, or they break on GitHub Pages.
+
+Type-check with `npx svelte-check --threshold error`. The project currently has **15
 pre-existing type errors** (D3 typings and JSDoc gaps). A change must not add new ones; compare the
 count before and after.
 
@@ -55,14 +66,15 @@ count before and after.
   removing a step renumbers them automatically.
 - Full-screen statements use `Interlude`: large hand-lettered text over the faint city sketch,
   with two yellow stars that draw themselves in.
-  - Pass `small` for long statements and `lower` to sit the text lower on the screen.
+  - Pass `medium` for slightly smaller text, `small` for long statements and `lower` to sit the
+    text lower on the screen.
   - The `highlight` prop takes `"last-line"`, `"all"`, `"none"` or `"marked"`. With `"marked"`,
     wrap the words to highlight in `[[double brackets]]`; a marked phrase may span line breaks.
   - Use `\n` in the text for line breaks.
 - Chapter 01 currently runs: opener → age bar charts (55+, then 18–34) → "So, how can mental
   health be improved…" → line charts → "So, Belonging and Community Services…" → Third Places
   slide with Ray Oldenburg.
-- Chapter 02 currently runs: opener → "How about you?" quiz → survey bars → line charts → map →
+- Chapter 02 currently runs: opener → "Why don't you join too?" quiz → survey bars → line charts → map →
   "Mental health and belonging go hand in hand…" → "Without Third Places…" with the "no regular
   place to socialize" figure → word cloud.
 - `Interlude` can show extra content under its statement (pass it as children), as the
@@ -73,7 +85,7 @@ count before and after.
 ### City of Toronto survey (Chapter 01)
 
 - Percentages use the weighted counts and are shares of **all** respondents in the group,
-  including "Don't know" and no answer. This is stated in the sources footer.
+  including "Don't know" and no answer. The team removed this note from the page; do not add it back.
 - Combined age groups are built by summing weighted counts, never by averaging percentages. The
   `18-34` group in `survey-by-age.json` is `18-24` plus `25-34`.
 
@@ -93,9 +105,9 @@ work.
 
 - Every favourite place is put into one group in `survey0.js`:
   - Third Place groups: Campus social space; Pub, bar, café; Friend's place; Gym or rec centre;
-    Park or outdoors; Club or community group; Religious space; Events; Online gaming.
+    Park or outdoors; Club or community group; Religious space; Events.
   - Everything else goes into **Not a Third Place**: the student's own home, school or academic
-    buildings, libraries, and "no place".
+    buildings, libraries, online gaming and "no place".
 - The place **name** decides the group when it is clearer than the ticked type (`NAME_GROUP`).
   For example, "Cafe" was ticked as Library, and the Bahen Centre is an academic building.
 - Long free-text names are shortened for display (`NAME_SHORT`), e.g. "Cool events".
@@ -151,8 +163,11 @@ charts, the map and the word cloud always show all students (plus the reader, if
   elsewhere.
 - Do not show data-plumbing text to readers: no "Column: …" captions, no "(1)" suffixes and no
   interaction hints such as "Drag to pan" or "Click a bar to filter".
+  Exception: the team asked for the map's corner hint ("Click a category below to show only its
+  places").
 - Titles use sentence case and have no full stop.
-- Use Canadian/British spelling ("favourite", "centre") and "Torontonians" for residents.
+- Use Canadian spelling: "favourite", "centre", "neighbourhood", but "-ize" words such as
+  "socialize" and "socialization". Use "Torontonians" for residents.
 - Card findings state one point each. Statement slides use deliberate line breaks.
 - Credit external images and people on the page.
 
@@ -166,7 +181,7 @@ charts, the map and the word cloud always show all students (plus the reader, if
 ## Checking a change
 
 1. The page loads at `http://localhost:5173/` without errors in the dev server log.
-2. `npx svelte-check --threshold error` reports no more than the 16 pre-existing errors and no
+2. `npx svelte-check --threshold error` reports no more than the 15 pre-existing errors and no
    new warnings. Remove CSS selectors that a change leaves unused.
 3. For anything visual, take a screenshot at desktop (1440×900) and phone (390×844) widths and
    check overlaps, line breaks and colours.

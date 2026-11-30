@@ -1,9 +1,10 @@
 <script>
 	import { onMount } from 'svelte';
 	import { geoMercator, geoPath, json, select, zoom as d3zoom, zoomIdentity } from 'd3';
+	import { asset } from '$app/paths';
 	import { inview } from '#lib/inview.js';
 	import { reducedMotion } from '#lib/motion.js';
-	import { PLACE_STYLE, placeStyle } from '#lib/survey0.js';
+	import { NOT_THIRD, PLACE_STYLE, placeStyle } from '#lib/survey0.js';
 
 	/**
 	 * Zoomable map of students' favourite places (x / y columns of survey_0.csv, which belong to
@@ -95,7 +96,7 @@
 	};
 
 	onMount(() => {
-		json('/toronto-neighbourhoods.geojson')
+		json(asset('toronto-neighbourhoods.geojson'))
 			.then((g) => (geo = g))
 			.catch((e) => (loadError = `Couldn't load the map outline: ${e.message}`));
 
@@ -128,7 +129,7 @@
 
 <figure class="chart">
 	<figcaption>
-		<h2>Where students' favourite places are</h2>
+		<h2>Where students usually connect</h2>
 	</figcaption>
 
 	<div class="controls">
@@ -167,6 +168,7 @@
 					<g transform="translate({p.px},{p.py}) scale({1 / k})" class="pin" class:hidden={!isShown(p)} aria-hidden={!isShown(p)}>
 						<circle
 							class="dot"
+							class:not-third={p.placeType === NOT_THIRD}
 							class:sel={p.id === selectedId}
 							r={p.id === selectedId ? 9 : 6.5}
 							fill={colorOf(p.placeType)}
@@ -188,6 +190,7 @@
 				{/each}
 			</g>
 		</svg>
+		<p class="map-hint">Click a category below to show only its places</p>
 		{#if loadError}
 			<p class="error">{loadError}</p>
 		{/if}
@@ -206,7 +209,7 @@
 						onclick={() => toggleType(g.id)}
 						title={on ? 'Click to stop showing only this type' : `Show only ${g.name}`}
 					>
-						<span class="swatch" style:background={g.color}></span>{g.name}
+						<span class="swatch" class:not-third={g.id === NOT_THIRD} style:background={g.color}></span>{g.name}
 					</button>
 				</li>
 			{/each}
@@ -215,7 +218,7 @@
 			{/if}
 		</ul>
 		<p class="count">
-			{shownCount} of {total} students' places shown{shownCount !== total ? ' (filtered)' : ''} · click a type to show only those places
+			{shownCount} of {total} students' places shown{shownCount !== total ? ' (filtered)' : ''}
 		</p>
 	</div>
 
@@ -286,6 +289,20 @@
 		/* Close to the neighbourhood fill, so slivers between the simplified outlines don't show as dark wedges */
 		background: color-mix(in srgb, var(--track) 70%, var(--bg));
 	}
+	/* Short hint in the map's top-right corner, on a slip of paper so the outlines clear behind it */
+	.map-hint {
+		position: absolute;
+		top: 0.5rem;
+		right: 0.5rem;
+		max-width: 60%;
+		margin: 0;
+		padding: 0.2rem 0.6rem;
+		border-radius: 6px;
+		background: color-mix(in srgb, var(--surface) 90%, transparent);
+		font-size: 0.78rem;
+		color: color-mix(in srgb, var(--accent) 80%, var(--ink));
+		pointer-events: none;
+	}
 	svg {
 		display: block;
 		width: 100%;
@@ -326,6 +343,11 @@
 		stroke-width: 1.5;
 		cursor: pointer;
 	}
+	/* Not a Third Place: hollow with a dashed outline (like its bubble), so it never relies on grey */
+	.dot.not-third {
+		fill: var(--surface);
+		stroke-dasharray: 2.5 1.5;
+	}
 	.dot.sel {
 		stroke: var(--fg);
 		stroke-width: 2.5;
@@ -350,22 +372,31 @@
 		justify-content: space-between;
 		gap: 0.4rem 1rem;
 	}
+	/* Even rows across the full width under the map: three equal columns (two on a phone),
+	   so nine groups make three full rows */
 	.legend {
+		flex: 1 1 100%;
 		list-style: none;
 		margin: 0;
 		padding: 0;
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0.3rem 1rem;
+		display: grid;
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		gap: 0.15rem 1rem;
 		font-size: 0.78rem;
 		color: var(--muted);
 	}
 	.legend li {
-		display: inline-flex;
+		display: flex;
+	}
+	@media (max-width: 560px) {
+		.legend {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+		}
 	}
 	.legend button {
 		display: inline-flex;
 		align-items: center;
+		text-align: left;
 		gap: 0.35rem;
 		padding: 0.2rem 0.55rem;
 		border: 1.5px solid transparent;
@@ -411,6 +442,10 @@
 		width: 0.7rem;
 		height: 0.7rem;
 		border-radius: 50%;
+	}
+	.swatch.not-third {
+		background: var(--surface) !important;
+		border: 1.5px dashed var(--ink);
 	}
 	.count {
 		margin: 0;

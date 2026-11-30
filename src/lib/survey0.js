@@ -85,7 +85,7 @@ const NAME_GROUP = {
 	'friends’ place': "Friend's place",
 	"friends' place": "Friend's place",
 	'cool events': 'Events',
-	'world of warcraft': 'Online gaming', // online games as "virtual third places"
+	'world of warcraft': NOT_THIRD, // online gaming: not a physical place to meet people
 	// Not Third Places: the student's own home, school buildings, no place at all
 	home: NOT_THIRD,
 	'my house': NOT_THIRD,
@@ -107,25 +107,24 @@ export const PLACE_TYPES = [
 	'Club or community group',
 	'Religious space',
 	'Events',
-	'Online gaming',
 	NOT_THIRD
 ];
 /**
  * Display name and colour for each group, shared by the word cloud and the map so the two always
- * match. One Okabe-Ito colour per Third Place group; everything else is grey.
+ * match. Seven groups get their own Okabe-Ito colour; Friend's place is a lighter green, next to
+ * Park's green.
+ * @type {Record<string, { name: string, color: string }>}
  */
 export const PLACE_STYLE = {
 	'Campus social space': { name: 'Campus social space', color: 'var(--oi-blue)' },
 	'Pub, bar, café': { name: 'Pub, bar, café', color: 'var(--oi-vermillion)' },
-	"Friend's place": { name: "Friend's place", color: 'var(--oi-black)' },
-	// No ninth Okabe-Ito colour left, so a dark brown that stays distinct from the rest
-	Events: { name: 'Events', color: 'color-mix(in srgb, var(--oi-vermillion) 45%, var(--oi-black))' },
-	'Gym or rec centre': { name: 'Gym or rec centre', color: 'var(--oi-green)' },
-	'Park or outdoors': { name: 'Park or outdoors', color: 'var(--oi-sky)' },
+	"Friend's place": { name: "Friend's place", color: 'color-mix(in srgb, var(--oi-green) 45%, var(--surface))' },
+	Events: { name: 'Events', color: 'var(--oi-purple)' },
+	'Gym or rec centre': { name: 'Gym or rec centre', color: 'var(--oi-sky)' },
+	'Park or outdoors': { name: 'Park or outdoors', color: 'var(--oi-green)' },
 	'Club or community group': { name: 'Club or community group', color: 'var(--oi-orange)' },
 	'Religious space': { name: 'Religious space', color: 'var(--oi-yellow)' },
-	'Online gaming': { name: 'Online gaming', color: 'var(--oi-purple)' },
-	// Light grey, so it reads as "the rest" and never looks like the black café dots
+	// Light grey, so it reads as "the rest"
 	[NOT_THIRD]: { name: NOT_THIRD, color: 'color-mix(in srgb, var(--muted) 45%, var(--surface))' }
 };
 /** @param {string} c */

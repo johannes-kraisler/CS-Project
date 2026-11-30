@@ -1,5 +1,6 @@
 <script>
 	import { inview } from '#lib/inview.js';
+	import { asset } from '$app/paths';
 
 	/**
 	 * Full-screen definition slide: a portrait photo taped to the page, next
@@ -10,13 +11,13 @@
 
 <section class="slide" class:visible use:inview={() => (visible = true)}>
 	<!-- First, second and third place illustration, faded into the paper behind the slide -->
-	<div class="bg" aria-hidden="true"></div>
+	<div class="bg" aria-hidden="true" style:background-image="url({asset('three-places.jpg')})"></div>
 
 	<figure class="who">
 		<div class="photo">
 			<span class="tape tape-l" aria-hidden="true"></span>
 			<span class="tape tape-r" aria-hidden="true"></span>
-			<img src="/ray-oldenburg.jpg" alt="Ray Oldenburg holding his glasses, in front of bookshelves" width="700" height="986" loading="lazy" />
+			<img src={asset('ray-oldenburg.jpg')} alt="Ray Oldenburg holding his glasses, in front of bookshelves" width="700" height="986" loading="lazy" />
 		</div>
 		<!-- Hand-drawn arrow from the name up to the photo -->
 		<svg class="arrow" viewBox="0 0 120 90" aria-hidden="true">
@@ -48,7 +49,8 @@
 	.bg {
 		position: absolute;
 		inset: 0 calc(50% - 50vw);
-		background: url('/three-places.jpg') center / contain no-repeat;
+		/* The picture itself is set inline with asset(), so it also works under the site's base path */
+		background: center / contain no-repeat;
 		mix-blend-mode: multiply;
 		/* Nearly clear behind the definition text so it reads cleanly, full strength elsewhere */
 		--fade: radial-gradient(ellipse 26% 32% at 65% 50%, rgb(0 0 0 / 0.12) 55%, #000 100%);

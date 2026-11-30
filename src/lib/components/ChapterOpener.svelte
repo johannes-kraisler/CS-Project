@@ -11,9 +11,10 @@
 	 * `hook` (optional) is shown instead of the deck as a big statement whose words get highlighted
 	 * one after another once the opener is in view.
 	 * `highlight` picks which hook words get the yellow highlighter (see WordReveal).
-	 * @type {{ number: string, title: string, deck?: string, hook?: string, highlight?: 'all' | 'last-line' | 'none' }}
+	 * `source` (optional) adds a small "Data:" reference under the hook, linked to `source.href`.
+	 * @type {{ number: string, title: string, deck?: string, hook?: string, highlight?: 'all' | 'last-line' | 'none', source?: { text: string, href: string } }}
 	 */
-	let { number, title, deck = '', hook = '', highlight = 'last-line' } = $props();
+	let { number, title, deck = '', hook = '', highlight = 'last-line', source } = $props();
 
 	const reveal = new Tween(0, { duration: 2400, easing: cubicInOut });
 
@@ -50,6 +51,11 @@
 		<p class="deck hook"><WordReveal text={hook} progress={reveal.current} start={0} end={1} {highlight} /></p>
 	{:else}
 		<p class="deck">{deck}</p>
+	{/if}
+	{#if source}
+		<p class="source">
+			Data: <a href={source.href} target="_blank" rel="noopener noreferrer">{source.text}</a>
+		</p>
 	{/if}
 </section>
 
@@ -95,13 +101,31 @@
 	}
 	.deck.hook {
 		position: relative; /* above the big chapter number */
-		justify-self: center;
-		text-align: center;
+		justify-self: start;
+		text-align: left;
 		max-width: 100%; /* line breaks come from \n in the hook text */
 		margin-top: 0.8rem;
 		font: 700 clamp(2.2rem, 4vw, 3.4rem) / 1.1 var(--font-display);
 		color: var(--ink);
 		text-wrap: pretty;
+	}
+	/* Sits at the bottom of the opener on a slip of paper, so the city sketch clears away behind it */
+	.source {
+		position: absolute;
+		left: 0;
+		bottom: 1.5rem;
+		width: fit-content;
+		max-width: 100%;
+		margin: 0;
+		padding: 0.25rem 0.8rem 0.25rem 0;
+		border-radius: 6px;
+		background: var(--bg);
+		text-align: left;
+		font-size: 0.95rem;
+		color: var(--muted);
+	}
+	.source a {
+		color: inherit;
 	}
 	.rule {
 		width: min(16rem, 60vw);
@@ -125,6 +149,7 @@
 	.label,
 	h2,
 	.deck,
+	.source,
 	.num {
 		opacity: 0;
 		transition:
@@ -133,7 +158,8 @@
 	}
 	.label,
 	h2,
-	.deck {
+	.deck,
+	.source {
 		transform: translateY(28px);
 	}
 	.num {
@@ -142,12 +168,14 @@
 	.visible .label,
 	.visible h2,
 	.visible .deck,
+	.visible .source,
 	.visible .num {
 		opacity: 1;
 	}
 	.visible .label,
 	.visible h2,
-	.visible .deck {
+	.visible .deck,
+	.visible .source {
 		transform: none;
 	}
 	.visible .num {
@@ -158,5 +186,8 @@
 	}
 	.visible .deck {
 		transition-delay: 300ms;
+	}
+	.visible .source {
+		transition-delay: 450ms;
 	}
 </style>

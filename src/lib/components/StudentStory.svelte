@@ -4,6 +4,7 @@
 	import WordReveal from '#lib/components/WordReveal.svelte';
 	import CountUp from '#lib/components/CountUp.svelte';
 	import { csv } from 'd3';
+	import { asset } from '$app/paths';
 	import SurveyBars from '#lib/components/SurveyBars.svelte';
 	import BelongingLines from '#lib/components/BelongingLines.svelte';
 	import PlacesMap from '#lib/components/PlacesMap.svelte';
@@ -153,7 +154,7 @@
 		};
 	});
 
-	/** @type {{ scene: 'bars' | 'lines' | 'hours' | 'map' | 'cloud', kicker: string, title?: string, message?: string, text?: string[], findings?: string[] }[]} */
+	/** @type {{ scene: 'bars' | 'lines' | 'hours' | 'map' | 'cloud', kicker: string, title?: string, message?: string, text?: string[], findings?: string[], pink?: boolean }[]} */
 	const steps = [
 		{
 			scene: 'bars',
@@ -190,11 +191,13 @@
 		{
 			scene: 'cloud',
 			kicker: 'Future actions',
+			pink: true,
 			title: 'Third Places are worth investing in!',
 			text: [
-				'More places of socialization, community, and belonging.',
-				'Not Home or Work, but free or low-cost places of gathering.',
-				'More of these gives belonging a place to grow.'
+				'We need more places of socialization, community, and belonging.',
+				'Third Places are Not Home or Work, but free or low-cost places of gathering.',
+				'More of these gives belonging a place to grow.',
+				'We should invest in promoting more socialization among youth.'
 			]
 		}
 	];
@@ -223,7 +226,7 @@
 	let rootEl;
 
 	onMount(() => {
-		csv('/survey_0.csv', cleanRow)
+		csv(asset('survey_0.csv'), cleanRow)
 			.then((d) => (surveyRows = d))
 			.catch((e) => (error = `Couldn't load survey_0.csv: ${e.message}`));
 
@@ -262,7 +265,7 @@
 		{#each section as i (i)}
 			{@const s = steps[i]}
 			<div class="step" class:is-active={i === active} data-step={i}>
-				<div class="card" class:main={!!s.message}>
+				<div class="card" class:main={!!s.message} class:pink={s.pink}>
 					<div class="card-top">
 						<p class="kicker mono">{s.kicker}</p>
 						<span class="step-no mono">{String(i + 1).padStart(2, '0')} / {String(steps.length).padStart(2, '0')}</span>
@@ -344,8 +347,8 @@
 						id="students-lines"
 						compact
 						title={lineScene === 'lines'
-							? 'Belonging and mental health: our students'
-							: 'Time spent at favourite Third Place and belonging'}
+							? 'Belonging and mental health trend among students'
+							: 'Time spent at favourite Third Place impacts sense of belonging'}
 						intro=""
 						pickerLegend=""
 						points={lineScene === 'lines' ? mhPoints : hoursPoints}
@@ -464,6 +467,11 @@
 	}
 	.card.main {
 		padding-block: 1.8rem;
+	}
+	/* The closing call to action is a pink note with black writing instead of a yellow one,
+	   in the theme's pink */
+	.card.pink {
+		background: color-mix(in srgb, var(--oi-purple) 30%, var(--surface));
 	}
 	.toolbar {
 		display: flex;

@@ -184,7 +184,7 @@
 		{@render cards(chapters[0])}
 	</section>
 
-	<Interlude text={'So, how can\nmental health be improved\nfor younger Torontonians?'} />
+	<Interlude medium text={'So, how can\nmental health be improved\nfor younger Torontonians?'} />
 
 	<section class="story">
 		<div class="graphic">
@@ -195,7 +195,7 @@
 					<BelongingLines
 						id="story-lines"
 						compact
-						title={lineStep.scene === 'mh' ? 'Belonging and mental health' : 'Community services and belonging'}
+						title={lineStep.scene === 'mh' ? 'Belonging and mental health are correlated' : 'Community services use impact the sense of belonging'}
 						intro=""
 						pickerLegend=""
 						points={lineStep.scene === 'mh' ? mhPoints : servicePoints}

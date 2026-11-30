@@ -36,7 +36,7 @@
 </script>
 
 <svelte:head>
-	<title>Toronto Wellbeing by Age</title>
+	<title>Wellbeing and Belonging in Toronto</title>
 	<meta
 		name="description"
 		content="A scrollytelling story on mental health, belonging and community spaces in Toronto, from the City survey and our own survey of students."
@@ -57,7 +57,7 @@
 		<p class="mono eyebrow"><span class="hl-marker">City of Toronto Public Survey · weighted results</span></p>
 		<h1>
 			<span class="line">Wellbeing and Belonging</span>
-			<span class="em">by Age</span>
+			<span class="em">in Toronto</span>
 		</h1>
 		<p class="deck">
 			How mental health and a sense of belonging change across Toronto, and where students find their
@@ -97,6 +97,10 @@
 			number="01"
 			title="The city"
 			hook={"Only half of Toronto residents\nreported good mental health\nand a sense of belonging.\nWhat about the other half?"}
+				source={{
+				text: 'City of Toronto, Toronto Community Survey Results (7,222 residents, weighted)',
+				href: 'https://www.ontariohealthprofiles.ca/toronto-community-survey/#key-results'
+			}}
 		/>
 	</div>
 </div>
@@ -126,14 +130,13 @@
 				href="https://www.ontariohealthprofiles.ca/toronto-community-survey/#key-results"
 				target="_blank"
 				rel="noopener noreferrer">Toronto Community Survey Results</a
-			> (weighted data tables). Percentages are of all respondents in the selected group, including
-			those who answered "Don't know" or chose not to answer.
+			> (weighted data tables).
 		</p>
 		<p>
 			Source: our own survey of 25 undergraduate students at the University of Toronto, conducted on
-			November 4, 2026. Chapter 02 percentages are unweighted shares of the students who answered each
-			question, so treat them as signals rather than firm numbers.
+			November 4, 2026.
 		</p>
+		<p class="credits">Created by: Anastasiia Lemish, Benny Konishi</p>
 	</footer>
 </main>
 
@@ -166,7 +169,7 @@
 	h1 {
 		/* Sized so "Wellbeing and Belonging" always fits on one line */
 		font: 700 min(8.5rem, 9.2vw) / 0.82 var(--font-display);
-		text-align: center; /* "by age" sits centred under the title */
+		text-align: center; /* "in Toronto" sits centred under the title */
 		animation-delay: 120ms !important;
 	}
 	.line {
@@ -413,6 +416,15 @@
 	}
 	.source a {
 		text-underline-offset: 3px;
+	}
+	/* Credits: set apart from the sources by space and a short ink rule, in ink rather than grey */
+	.source .credits {
+		margin-top: 1.2rem;
+		padding-top: 0.9rem;
+		border-top: 1.5px solid var(--ink);
+		width: fit-content;
+		color: var(--ink);
+		font-size: 1rem;
 	}
 	.source a:focus-visible {
 		outline: 2px dashed var(--ink);

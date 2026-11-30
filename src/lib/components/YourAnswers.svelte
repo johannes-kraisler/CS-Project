@@ -69,7 +69,7 @@
 <section class="quiz" aria-labelledby="quiz-title">
 	<div class="card">
 		<p class="kicker mono"><span class="hl-marker">Your turn</span></p>
-		<h2 id="quiz-title">How about you?</h2>
+		<h2 id="quiz-title">Why don't you join too?</h2>
 		<p class="intro">
 			Answer the same four questions we asked the students.
 		</p>
