@@ -1,56 +1,93 @@
-# sv
+# Wellbeing and Belonging in Toronto
 
-Everything you need to build a Svelte project, powered by [`sv`](https://github.com/sveltejs/cli).
+A scrollytelling website about mental health, sense of belonging and **Third Places** in Toronto,
+drawn in a hand-made "sketchbook" style. It is a University of Toronto course project.
 
-## Creating a project
+The story has two chapters:
 
-If you're seeing this, you've probably already done this step. Congrats!
+1. **The city.** Weighted results from the City of Toronto Public Survey (7,222 residents): how
+   mental health and belonging differ by age, and how belonging relates to mental health and to
+   the use of community services.
+2. **Our students.** Our own survey of 25 University of Toronto undergraduates (4 November 2026):
+   their mental health, connection, time spent at a favourite place, where those places are on a
+   map, and which of them are Third Places (Ray Oldenburg's places outside home and work where
+   people go to socialize). Readers can add their own answers in a short quiz and see themselves in
+   the charts. The answers stay in the browser and are never stored or sent.
 
-```sh
-# create a new project
-npx sv create my-app
-```
+**Team:** Anastasiia Lemish, Benny Konishi
 
-To recreate this project with the same configuration:
+## Links
 
-```sh
-# recreate this project
-npx sv@1.3.0 create --template minimal --no-types --install npm prototype1
-```
+- **Live website:** https://johannes-kraisler.github.io/CS-Project/
+- **Video:** _add link_
+- **Process book:** _add link_
 
-## Adding features
+## Running it
 
-Add features to your project with `sv add`:
-
-```sh
-npx sv add
-```
-
-For example, to add Tailwind CSS:
+Requires [Node.js](https://nodejs.org/) (version 24 is used for deployment).
 
 ```sh
-npx sv add tailwindcss
+npm install          # install dependencies
+npm run dev          # start the dev server at http://localhost:5173/
+npm run build        # build the static site into build/
+npm run preview      # preview the build at http://localhost:4173/CS-Project/
 ```
 
-## Developing
+Type-check with `npx svelte-check --threshold error`.
 
-Once you've created a project and installed dependencies with `npm install` (or `pnpm install` or `yarn`), start a development server:
+### Deployment
 
-```sh
-npm run dev
+Every push to `main` builds the site and publishes it to GitHub Pages through
+`.github/workflows/deploy.yml`. Production builds are served under the `/CS-Project` base path
+(set in `vite.config.js`), so files in `static/` are loaded with `asset()` from `$app/paths`.
 
-# or start the server and open the app in a new browser tab
-npm run dev -- --open
+## Libraries used
+
+| Library | Used for |
+|---|---|
+| [Svelte 5](https://svelte.dev/) and [SvelteKit 3](https://svelte.dev/docs/kit) | Components, reactivity and the static site build (`@sveltejs/adapter-static`) |
+| [D3 7](https://d3js.org/) | Scales, shapes, circle packing, map projection, zoom, CSV/JSON loading |
+| [Scrollama](https://github.com/russellsamora/scrollama) | Scroll-triggered story steps |
+| [Vite](https://vite.dev/) | Dev server and bundling |
+| [Google Fonts](https://fonts.google.com/): Caveat, Kalam, Patrick Hand | Hand-lettered display, body and label text |
+| [openpyxl](https://openpyxl.readthedocs.io/) (Python) | Data scripts that extract the City survey tables |
+
+Colours use the colour-blind-safe [Okabe-Ito](https://jfly.uni-koeln.de/color/) palette.
+
+## Folder structure
+
+```
+.
+├── src/
+│   ├── routes/
+│   │   ├── +page.svelte        # page order: hero, chapter openers, both stories, sources
+│   │   ├── +layout.svelte      # fonts and shared SVG "pen wobble" filters
+│   │   └── +layout.js          # prerender the site as static HTML
+│   └── lib/
+│       ├── components/         # story sections and charts (Story, StudentStory, BarChart,
+│       │                       #   BelongingLines, SurveyBars, PlacesMap, PlaceCloud, …)
+│       ├── data/               # Chapter 01 figures (JSON) extracted from the City survey
+│       ├── styles/theme.css    # colour tokens, fonts and shared layout
+│       └── survey0.js          # cleaning and grouping rules for the student survey
+├── static/                     # files served as-is
+│   ├── survey_0.csv            # raw student survey (never edited; cleaned in survey0.js)
+│   ├── *_Weighted.xlsx         # City of Toronto Public Survey tables
+│   ├── toronto-neighbourhoods.geojson
+│   └── *.jpg                   # images (Ray Oldenburg, Third Places illustration)
+├── scripts/                    # Python scripts that turn the survey tables into src/lib/data/*.json
+├── .github/workflows/          # GitHub Pages deployment
+├── CLAUDE.md                   # project rules: story structure, data, design and writing style
+└── vite.config.js              # SvelteKit/Vite configuration
 ```
 
-## Building
+- **Code:** `src/`
+- **Data:** raw data in `static/`, processed Chapter 01 data in `src/lib/data/`, and the scripts
+  that produce it in `scripts/`
+- **Process book:** _add link or file location_
 
-To create a production version of your app:
+## Data sources
 
-```sh
-npm run build
-```
-
-You can preview the production build with `npm run preview`.
-
-> To deploy your app, you may need to install an [adapter](https://svelte.dev/docs/kit/adapters) for your target environment.
+- City of Toronto,
+  [Toronto Community Survey Results](https://www.ontariohealthprofiles.ca/toronto-community-survey/#key-results)
+  (weighted data tables).
+- Our own survey of 25 undergraduate students at the University of Toronto, 4 November 2026.
