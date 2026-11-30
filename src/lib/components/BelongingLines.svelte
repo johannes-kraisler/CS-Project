@@ -91,6 +91,10 @@
 
 	let last = $derived(shownPoints.length - 1);
 
+	// Groups this small are too few to read much into: their points and labels are drawn faded
+	const MIN_N = 3;
+	let hasSmall = $derived(shownPoints.some((p) => p.n < MIN_N));
+
 	// While the old contents fade out, keep showing what was there before the swap.
 	let held = $state.raw(untrack(() => ({ title, heading, xLabel, label: selected })));
 	let shownTitle = $derived(swapping ? held.title : title);
@@ -124,13 +128,86 @@
 	};
 	let cmp = $derived(comparison(sel));
 
+	// Direct labels at the end of the lines: pushed apart when the two lines end close together
+	let endY = $derived.by(() => {
+		const s = y(shownPoints[last].strong);
+		const w = y(shownPoints[last].weak);
+		if (Math.abs(s - w) >= 18) return { strong: s, weak: w };
+		const mid = (s + w) / 2;
+		const strongUp = shownPoints[last].strong >= shownPoints[last].weak;
+		return { strong: mid + (strongUp ? -9 : 9), weak: mid + (strongUp ? 9 : -9) };
+	});
+
+	/** Axis-aligned boxes [x0, y0, x1, y1] of everything the "you are here" label must not cover. */
+	let obstacles = $derived.by(() => {
+		/** @type {[number, number, number, number][]} */
+		const boxes = [];
+		shownPoints.forEach((p, i) => {
+			for (const [v, other] of [[p.strong, p.weak], [p.weak, p.strong]]) {
+				boxes.push([cx(i) - 8, y(v) - 8, cx(i) + 8, y(v) + 8]);
+				const base = labelAbove(v, other) ? y(v) - 14 : y(v) + 26;
+				boxes.push([cx(i) - 20, base - 14, cx(i) + 20, base + 3]);
+			}
+		});
+		for (const ly of [endY.strong, endY.weak]) boxes.push([cx(last) + 20, ly - 9, cx(last) + 150, ly + 9]);
+		// Band title and subtitle over the selected column, and the category labels under the axis
+		boxes.push([cx(selIndex) - step / 2, pad.top - 50, cx(selIndex) + step / 2, pad.top - 4]);
+		boxes.push([pad.left, H - pad.bottom + 6, pad.left + innerW, H]);
+		return boxes;
+	});
+
 	let youMark = $derived.by(() => {
 		if (!you || swapping) return null;
 		const i = shownPoints.findIndex((p) => p.label === you.label);
 		if (i < 0) return null;
 		const p = shownPoints[i];
 		const v = you.connection >= 4 ? p.strong : you.connection <= 2 ? p.weak : (p.strong + p.weak) / 2;
-		return { x: cx(i), y: y(v), left: i > last / 2 };
+		const x = cx(i);
+		const yy = y(v);
+		// Try the label diagonally up/down and left/right of the point, then straight above or below;
+		// keep the first one that covers the least
+		const TW = 124; // width of "you are here", with a little room
+		const preferLeft = i > last / 2;
+		const options = [
+			{ dx: preferLeft ? -1 : 1, dy: -1 },
+			{ dx: preferLeft ? 1 : -1, dy: -1 },
+			{ dx: preferLeft ? -1 : 1, dy: 1 },
+			{ dx: preferLeft ? 1 : -1, dy: 1 },
+			{ dx: preferLeft ? -1 : 1, dy: 0 },
+			{ dx: preferLeft ? 1 : -1, dy: 0 },
+			{ dx: 0, dy: -1 },
+			{ dx: 0, dy: 1 }
+		];
+		const M = 4; // breathing room around each obstacle
+		const cost = (/** @type {{ dx: number, dy: number }} */ o) => {
+			const up = o.dy < 0;
+			let box, arrow;
+			if (o.dx === 0) {
+				box = [x - TW / 2, up ? yy - 80 : yy + 56, x + TW / 2, up ? yy - 56 : yy + 80];
+				arrow = [x - 8, up ? yy - 54 : yy + 10, x + 8, up ? yy - 10 : yy + 54];
+			} else if (o.dy === 0) {
+				// Level with the point, short straight arrow
+				box = o.dx > 0 ? [x + 36, yy - 14, x + 36 + TW, yy + 10] : [x - 36 - TW, yy - 14, x - 36, yy + 10];
+				arrow = o.dx > 0 ? [x + 10, yy - 7, x + 32, yy + 7] : [x - 32, yy - 7, x - 10, yy + 7];
+			} else {
+				const x0 = o.dx > 0 ? x + 60 : x - 60 - TW;
+				box = [x0, up ? yy - 54 : yy + 28, x0 + TW, up ? yy - 28 : yy + 54];
+				arrow = [o.dx > 0 ? x + 10 : x - 60, up ? yy - 32 : yy + 2, o.dx > 0 ? x + 60 : x - 10, up ? yy - 2 : yy + 32];
+			}
+			let c = 0;
+			for (const b of obstacles) {
+				for (const r of [box, arrow]) {
+					const w = Math.min(r[2], b[2] + M) - Math.max(r[0], b[0] - M);
+					const h = Math.min(r[3], b[3] + M) - Math.max(r[1], b[1] - M);
+					if (w > 0 && h > 0) c += w * h;
+				}
+			}
+			// Keep it inside the chart
+			if (box[0] < 0 || box[2] > W || box[1] < 0) c += 1e5;
+			return c;
+		};
+		const best = options.reduce((a, o) => (cost(o) < cost(a) ? o : a));
+		return { x, y: yy, ...best };
 	});
 	let drawn = $state(false); // lines draw themselves the first time the chart is seen
 
@@ -208,7 +285,7 @@
 
 			{#each shownPoints as p, i (p.label)}
 				<text class="xl" class:hl={p.label === selLabel} x={cx(i)} y={H - pad.bottom + 22} text-anchor="middle">{p.label}</text>
-				<text class="tick count" x={cx(i)} y={H - pad.bottom + 40} text-anchor="middle">{count(p.n)}</text>
+				<text class="tick count" class:small={p.n < MIN_N} x={cx(i)} y={H - pad.bottom + 40} text-anchor="middle">{count(p.n)}</text>
 			{/each}
 
 			{#if shownXLabel}
@@ -219,12 +296,13 @@
 				{@const other = l.key === 'strong' ? lines[1].values : lines[0].values}
 				<path class="line" pathLength="1" d={pathOf(l.values)} fill="none" stroke={l.color} stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round" />
 				{#each l.values as v, i (i)}
-					<circle class="pt" style:--d="{300 + (i / Math.max(1, last)) * 1100}ms" cx={cx(i)} cy={y(v)} r="6.5" fill={l.color} stroke="var(--surface)" stroke-width="2.5" />
+					<circle class="pt" class:small={shownPoints[i].n < MIN_N} style:--d="{300 + (i / Math.max(1, last)) * 1100}ms" cx={cx(i)} cy={y(v)} r="6.5" fill={l.color} stroke="var(--surface)" stroke-width="2.5" />
 					{#if !(l.key === 'weak' && Math.abs(v - other[i]) < 0.5)}
 						<!-- When both lines share a value, only one label is drawn (in the muted colour). -->
 						<text
 							style:--d="{400 + (i / Math.max(1, last)) * 1100}ms"
 							class="val"
+							class:small={shownPoints[i].n < MIN_N}
 							x={cx(i)}
 							y={labelAbove(v, other[i]) ? y(v) - 14 : y(v) + 26}
 							text-anchor="middle"
@@ -235,18 +313,21 @@
 					{/if}
 				{/each}
 				<!-- Direct label at the end of the line -->
-				<text class="end" style:--d="1500ms" x={cx(last) + 22} y={y(l.values[last])} dominant-baseline="middle" fill={l.color}>{l.label}</text>
+				<text class="end" style:--d="1500ms" x={cx(last) + 22} y={l.key === 'strong' ? endY.strong : endY.weak} dominant-baseline="middle" fill={l.color}>{l.label}</text>
 			{/each}
 
 			{#if youMark}
-				<!-- "You are here": label up and to the side, arrow curving down to the point -->
+				<!-- "You are here": label off to one side (above or below, whichever is clear), arrow curving to the point -->
 				<g class="you" transform="translate({youMark.x},{youMark.y})" aria-hidden="true">
-					{#if youMark.left}
-						<path d="M-58 -30 C -44 -28, -26 -18, -13 -4 M-13 -4 L -25 -6 M-13 -4 L -16 -16" />
-						<text x="-62" y="-34" text-anchor="end">you are here</text>
+					{#if youMark.dx === 0}
+						<path transform="scale(1,{-youMark.dy})" d="M0 -52 C -6 -40, 6 -24, 0 -12 M0 -12 L -7 -22 M0 -12 L 7 -22" />
+						<text x="0" y={youMark.dy < 0 ? -60 : 74} text-anchor="middle">you are here</text>
+					{:else if youMark.dy === 0}
+						<path transform="scale({youMark.dx},1)" d="M32 0 C 24 -2, 18 2, 11 0 M11 0 L 18 -6 M11 0 L 18 6" />
+						<text x={youMark.dx * 38} y="6" text-anchor={youMark.dx < 0 ? 'end' : 'start'}>you are here</text>
 					{:else}
-						<path d="M58 -30 C 44 -28, 26 -18, 13 -4 M13 -4 L 25 -6 M13 -4 L 16 -16" />
-						<text x="62" y="-34">you are here</text>
+						<path transform="scale({youMark.dx},{-youMark.dy})" d="M58 -30 C 44 -28, 26 -18, 13 -4 M13 -4 L 25 -6 M13 -4 L 16 -16" />
+						<text x={youMark.dx * 62} y={youMark.dy < 0 ? -34 : 48} text-anchor={youMark.dx < 0 ? 'end' : 'start'}>you are here</text>
 					{/if}
 				</g>
 			{/if}
@@ -258,6 +339,10 @@
 			{/each}
 		</svg>
 	</div>
+
+	{#if hasSmall}
+		<p class="small-note">Faded points are groups of fewer than {MIN_N} {nouns[1]}.</p>
+	{/if}
 
 	<div class="summary" class:strong={!cmp.weakMore} aria-live="polite">
 		<p class="summary-head">
@@ -411,6 +496,19 @@
 	.drawn .val,
 	.drawn .end {
 		opacity: 1;
+	}
+	/* Groups of fewer than MIN_N people */
+	.drawn .pt.small,
+	.drawn .val.small {
+		opacity: 0.35;
+	}
+	.count.small {
+		font-weight: 700;
+	}
+	.small-note {
+		margin: -0.4rem 0 0;
+		font-size: 0.78rem;
+		color: var(--muted);
 	}
 	.band-g {
 		--band: var(--bad-2);

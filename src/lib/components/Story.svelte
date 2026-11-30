@@ -195,7 +195,7 @@
 					<BelongingLines
 						id="story-lines"
 						compact
-						title={lineStep.scene === 'mh' ? 'Belonging and mental health are correlated' : 'Community services use impact the sense of belonging'}
+						title={lineStep.scene === 'mh' ? 'Belonging and mental health are correlated' : 'People who use community services more often feel they belong more'}
 						intro=""
 						pickerLegend=""
 						points={lineStep.scene === 'mh' ? mhPoints : servicePoints}
@@ -211,7 +211,7 @@
 
 	<Interlude
 		small
-		text={'So, Belonging and Community Services\nmay improve mental health\nfor younger Torontonians;\nhow can these be increased?'}
+		text={'So, Belonging and Community Services\ngo together with better mental health\nfor younger Torontonians;\nhow can these be increased?'}
 	/>
 
 	<ThirdSpaces />

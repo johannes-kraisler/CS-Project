@@ -1,3 +1,17 @@
+<script module>
+	/** U of T St. George campus, [longitude, latitude] */
+	export const CAMPUS = /** @type {[number, number]} */ ([-79.3957, 43.6629]);
+
+	/** Great-circle (haversine) distance in km from the campus to [longitude, latitude]. */
+	export const kmFromCampus = (/** @type {[number, number]} */ [lon, lat]) => {
+		const rad = (/** @type {number} */ d) => (d * Math.PI) / 180;
+		const dLat = rad(lat - CAMPUS[1]);
+		const dLon = rad(lon - CAMPUS[0]);
+		const a = Math.sin(dLat / 2) ** 2 + Math.cos(rad(CAMPUS[1])) * Math.cos(rad(lat)) * Math.sin(dLon / 2) ** 2;
+		return 2 * 6371 * Math.asin(Math.sqrt(a));
+	};
+</script>
+
 <script>
 	import { onMount } from 'svelte';
 	import { geoMercator, geoPath, json, select, zoom as d3zoom, zoomIdentity } from 'd3';
@@ -23,7 +37,6 @@
 
 	const W = 760;
 	const H = 500;
-	const CAMPUS = /** @type {[number, number]} */ ([-79.3957, 43.6629]);
 
 	/** @type {any} */
 	let geo = $state(null);
@@ -80,6 +93,11 @@
 	const toggleType = (/** @type {string} */ t) =>
 		(shownTypes = shownTypes.includes(t) ? shownTypes.filter((x) => x !== t) : [...shownTypes, t]);
 	let shownCount = $derived(points.filter(isShown).length);
+	// Students whose answer has no location (the reader's quiz answer), so they can't be on the map
+	let youUnmapped = $derived(rows.some((r) => r.id === -1 && (r.x == null || r.y == null)));
+	let countNote = $derived(
+		[shownTypes.length ? 'filtered' : '', youUnmapped ? 'your answer has no location' : ''].filter(Boolean).join('; ')
+	);
 	let selected = $derived(points.find((p) => p.id === selectedId && isShown(p)) ?? null);
 	let campusXY = $derived(projection(CAMPUS) ?? [0, 0]);
 
@@ -218,7 +236,7 @@
 			{/if}
 		</ul>
 		<p class="count">
-			{shownCount} of {total} students' places shown{shownCount !== total ? ' (filtered)' : ''}
+			{shownCount} of {total} students' places shown{countNote ? ` (${countNote})` : ''}
 		</p>
 	</div>
 

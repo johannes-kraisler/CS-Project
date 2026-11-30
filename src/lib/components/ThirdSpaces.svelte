@@ -30,6 +30,21 @@
 		<span class="term">Third Places</span> are places outside of the home and workplace where people go to converse with
 		others and connect with their community.
 	</p>
+
+	<p class="credit mono">
+		Photo:
+		<a
+			href="https://www.wuwm.com/podcast/lake-effect-segments/2017-03-27/ray-oldenburg-on-third-places-today-cities-suburbs-and-hope-for-resurgence-of-the-pub"
+			target="_blank"
+			rel="noopener noreferrer">WUWM, Lake Effect</a
+		>
+		· Illustration:
+		<a
+			href="https://esl.uchicago.edu/2023/11/01/third-places-what-are-they-and-why-are-they-important-to-american-culture/"
+			target="_blank"
+			rel="noopener noreferrer">UChicago ESL</a
+		>
+	</p>
 </section>
 
 <style>
@@ -168,6 +183,24 @@
 		transition: background-size 900ms var(--ease-out) 1100ms;
 	}
 
+	/* Image credits: small, in the slide's bottom corner, clear of the definition */
+	.credit {
+		position: absolute;
+		right: 0;
+		bottom: 1rem;
+		margin: 0;
+		font-size: 0.75rem;
+		color: var(--muted);
+	}
+	.credit a {
+		color: inherit;
+		text-underline-offset: 2px;
+	}
+	.credit a:focus-visible {
+		outline: 2px dashed var(--ink);
+		outline-offset: 2px;
+	}
+
 	.visible .photo {
 		opacity: 1;
 		transform: none;
@@ -196,6 +229,10 @@
 		}
 		.name {
 			right: -2rem;
+		}
+		.credit {
+			left: 0;
+			text-align: center;
 		}
 	}
 	@media (prefers-reduced-motion: reduce) {

@@ -7,12 +7,12 @@
 	import { asset } from '$app/paths';
 	import SurveyBars from '#lib/components/SurveyBars.svelte';
 	import BelongingLines from '#lib/components/BelongingLines.svelte';
-	import PlacesMap from '#lib/components/PlacesMap.svelte';
+	import PlacesMap, { kmFromCampus } from '#lib/components/PlacesMap.svelte';
 	import PlaceCloud from '#lib/components/PlaceCloud.svelte';
 	import YourAnswers from '#lib/components/YourAnswers.svelte';
 	import Interlude from '#lib/components/Interlude.svelte';
-	import { cleanRow, COLUMNS, NOT_THIRD, VIEWS } from '#lib/survey0.js';
-
+	import { cleanRow, COLUMNS, NOT_THIRD, PLACE_TYPES, VIEWS } from '#lib/survey0.js';
+	import belongingByServices from '#lib/data/belonging-by-services.json';
 	/**
 	 * Storyboard for our own survey of undergrad students (static/survey_0.csv).
 	 * Sticky charts on the right, text steps on the left (scrollama). Clicking a bar filters
@@ -120,6 +120,26 @@
 		return { noPlace, noPlacePct: rows.length ? Math.round((noPlace / rows.length) * 100) : 0, total: rows.length };
 	});
 
+	// Map card: how many of the mapped favourite places are within 2 km of St. George campus
+	let nearCampus = $derived.by(() => {
+		const located = rows.filter((r) => r.x != null && r.y != null);
+		const near = located.filter((r) => kmFromCampus([/** @type {number} */ (r.x), /** @type {number} */ (r.y)]) <= 2);
+		return { near: near.length, total: located.length, pct: located.length ? Math.round((near.length / located.length) * 100) : 0 };
+	});
+
+	// "What we can do" card: each takeaway quotes a figure shown earlier on the page
+	let takeaways = $derived.by(() => {
+		const most = hoursPoints[hoursPoints.length - 1];
+		const hoursTop = hoursPoints.every((p) => p.strong <= most.strong);
+		const count = (/** @type {string} */ t) => rows.filter((r) => r.placeType === t).length;
+		const campus = count('Campus social space');
+		const campusTop = PLACE_TYPES.filter((t) => t !== NOT_THIRD).every((t) => count(t) <= campus);
+		return { most: Math.round(most.strong), hoursTop, campus, campusTop };
+	});
+	// City figures (weighted, Chapter 01): strong belonging by service use, weak belonging among 18–34s
+	const svc = belongingByServices.groups;
+	const cityStrong = { never: Math.round(svc[0].strong), most: Math.round(svc[svc.length - 1].strong) };
+
 	let filteredCount = $derived(subset(null).length);
 
 	/** @param {string} field @param {string | number} value */
@@ -172,33 +192,43 @@
 			scene: 'lines',
 			kicker: 'Our survey · Belonging and mental health',
 			title: 'Students show the same trend as Torontonians',
-			findings: ['Strong mental health reports strong connection, while negative mental health trends toward weak connection.']
+			findings: ['Students with better mental health were more likely to feel strongly connected.']
 		},
 		{
 			scene: 'hours',
 			kicker: 'Our survey · Time spent and belonging',
-			title: 'Spending time at Third Places builds connection',
-			findings: ['The more time spent at Third Places, students reported stronger belonging']
+			title: 'Students who spend more time at their favourite place feel more connected',
+			get findings() {
+				const [rarely, , , most] = hoursPoints;
+				return [
+					`${Math.round(most.strong)}% of students who spend more than 8 hours a week there feel strongly connected, compared with ${Math.round(rarely.strong)}% of those who spend less than 3 hours.`
+				];
+			}
 		},
 		{
 			scene: 'map',
 			kicker: 'Where the places are',
 			title: 'Most students find their place around campus',
-			findings: [
-				'16 of 25 favourite places (64%) are within 2 km of U of T\'s St. George campus, and 8 are in the University neighbourhood itself: Hart House, the Athletic Centre, Bahen, dining halls.'
-			]
+			get findings() {
+				return [
+					`${nearCampus.near} of ${nearCampus.total} favourite places (${nearCampus.pct}%) are within 2 km of U of T's St. George campus, and 8 are in the University neighbourhood itself: Hart House, the Athletic Centre, Bahen, dining halls.`
+				];
+			}
 		},
 		{
 			scene: 'cloud',
 			kicker: 'Future actions',
 			pink: true,
-			title: 'Third Places are worth investing in!',
-			text: [
-				'We need more places of socialization, community, and belonging.',
-				'Third Places are Not Home or Work, but free or low-cost places of gathering.',
-				'More of these gives belonging a place to grow.',
-				'We should invest in promoting more socialization among youth.'
-			]
+			title: 'What we can do',
+			// Computed live, so the student figures include the reader once they add their answers
+			get text() {
+				const t = takeaways;
+				return [
+					`Students: make one Third Place a weekly habit. ${t.most}% of students who spend more than 8 hours a week at their favourite place feel strongly connected${t.hoursTop ? ', more than any other group' : ''}.`,
+					`U of T: keep campus social spaces open, free and easy to find. ${t.campusTop ? 'They were the Third Places students named most' : 'Students named them as a favourite place'} (${t.campus} of ${rows.length}).`,
+					`The City: ${cityStrong.most}% of Torontonians who use community services 13+ times a year feel a strong sense of belonging, compared with ${cityStrong.never}% of those who never do. Programs for 18–34s, the age group with the weakest belonging, are a good place to start.`
+				];
+			}
 		}
 	];
 
@@ -279,7 +309,9 @@
 						<h3>{s.title}</h3>
 					{/if}
 					{#each s.text ?? [] as t}
-						<p class="para">{t}</p>
+						<!-- A short "Who:" lead-in (e.g. "Students:") is set in bold -->
+						{@const lead = t.match(/^([^:.]{1,12}):\s(.*)$/)}
+						<p class="para">{#if lead}<b>{lead[1]}:</b> {lead[2]}{:else}{t}{/if}</p>
 					{/each}
 					{#if s.findings}
 						<div class="findings">
@@ -348,7 +380,7 @@
 						compact
 						title={lineScene === 'lines'
 							? 'Belonging and mental health trend among students'
-							: 'Time spent at favourite Third Place impacts sense of belonging'}
+							: 'More time at their favourite place goes with a stronger sense of belonging'}
 						intro=""
 						pickerLegend=""
 						points={lineScene === 'lines' ? mhPoints : hoursPoints}
@@ -361,7 +393,7 @@
 						nouns={['student', 'students']}
 						lineLabels={['Strongly connected', 'Weakly connected']}
 						phrases={['strongly connected', 'weakly connected']}
-						xLabel={lineScene === 'lines' ? 'Self-rated mental health' : 'Time spent at favourite Third Place each week'}
+						xLabel={lineScene === 'lines' ? 'Self-rated mental health' : 'Time spent at favourite place each week'}
 						namedBand={lineScene === 'hours'}
 						you={youLine}
 						heading={lineScene === 'lines'
@@ -396,7 +428,7 @@
 		<!-- Live: counts the "Not a Third Place" group, including the reader's quiz answer -->
 		<div class="tile" class:seen={evidenceSeen} use:inview={() => (evidenceSeen = true)}>
 			<p class="big"><span class="bad"><CountUp value={evidenceSeen ? evidence.noPlacePct : 0} />%</span></p>
-			<p class="what">of students reported no regular place to socialize outside of home, school, and work…</p>
+			<p class="what">of students named a favourite place that isn't a Third Place: home, school, a library, or nowhere</p>
 		</div>
 	</Interlude>
 

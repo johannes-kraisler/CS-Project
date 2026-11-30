@@ -111,7 +111,7 @@
 		</fieldset>
 
 		<fieldset>
-			<legend>4. How much time do you spend at your favourite Third Place each week?</legend>
+			<legend>4. How much time do you spend at your favourite place each week?</legend>
 			<div class="options">
 				{#each hoursOptions as o (o.value)}
 					<label class="opt" class:on={hours === o.value}>

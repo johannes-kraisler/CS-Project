@@ -60,9 +60,10 @@
 			<span class="em">in Toronto</span>
 		</h1>
 		<p class="deck">
-			How mental health and a sense of belonging change across Toronto, and where students find their
-			people.
+			Mental health and belonging go hand in hand, and belonging needs a place to grow. A story for U&nbsp;of&nbsp;T
+			undergraduates and the campus and city staff who run student spaces.
 		</p>
+		<p class="mono byline">By Benny Konishi and Anastasiia Lemish</p>
 		<ul class="meta mono" aria-label="Data sources">
 			<li><b>7,222</b> Toronto residents</li>
 			<li><b>25</b> undergrad students</li>
@@ -136,7 +137,14 @@
 			Source: our own survey of 25 undergraduate students at the University of Toronto, conducted on
 			November 4, 2026.
 		</p>
-		<p class="credits">Created by: Anastasiia Lemish, Benny Konishi</p>
+		<p>
+			Map: Toronto neighbourhood boundaries, City of Toronto Open Data (Neighbourhoods).
+		</p>
+		<p>
+			Method: City percentages are weighted shares of all respondents in each group, including "Don't know"
+			and no answer. Student percentages are unweighted shares of the students who answered each question.
+		</p>
+		<p class="credits">Created by: Benny Konishi and Anastasiia Lemish</p>
 	</footer>
 </main>
 
@@ -196,13 +204,19 @@
 		}
 	}
 	.deck {
-		max-width: 34ch;
+		max-width: 44ch;
 		justify-self: center;
 		text-align: center;
 		font-size: clamp(1.15rem, 2vw, 1.45rem);
 		line-height: 1.5;
 		color: var(--muted);
 		animation-delay: 260ms !important;
+	}
+	.byline {
+		justify-self: center;
+		text-align: center;
+		color: var(--ink);
+		animation-delay: 330ms !important;
 	}
 	.meta {
 		list-style: none;
