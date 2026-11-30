@@ -24,6 +24,8 @@
 	 *   lineLabels?: [string, string],
 	 *   phrases?: [string, string],
 	 *   xLabel?: string,
+ *   yLabel?: string,
+ *   source?: string,
 	 *   you?: { label: string, connection: number } | null,
 	 *   namedBand?: boolean
 	 * }}
@@ -48,6 +50,10 @@
 		phrases = ['a strong sense of belonging', 'a weak sense of belonging'],
 		// Optional title under the category axis
 		xLabel = '',
+		// Rotated title left of the percentage ticks
+		yLabel = '% of people in group',
+		// Source and sample, shown under the chart
+		source = '',
 		// The reader's own answer (from the quiz): a "you are here" arrow at their category,
 		// on the strong line (4–5), the weak line (1–2) or between them (3)
 		you = null,
@@ -61,7 +67,7 @@
 	const W = 760;
 	const H = 380;
 	const X_LABEL_SPACE = 30; // extra room below the chart when there's an axis title
-	const pad = { top: 60, right: 130, bottom: 52, left: 48 };
+	const pad = { top: 60, right: 130, bottom: 52, left: 68 };
 	const innerW = W - pad.left - pad.right;
 	const innerH = H - pad.top - pad.bottom;
 
@@ -85,9 +91,6 @@
 		{ key: 'strong', label: lineLabels[0], values: shownPoints.map((p) => p.strong), color: STRONG },
 		{ key: 'weak', label: lineLabels[1], values: shownPoints.map((p) => p.weak), color: WEAK }
 	]);
-	// Label a point below it only when the other line sits just above it (avoids overlap).
-	/** @param {number} v @param {number} other */
-	const labelAbove = (v, other) => !(other > v && other - v < 8);
 
 	let last = $derived(shownPoints.length - 1);
 
@@ -96,8 +99,9 @@
 	let hasSmall = $derived(shownPoints.some((p) => p.n < MIN_N));
 
 	// While the old contents fade out, keep showing what was there before the swap.
-	let held = $state.raw(untrack(() => ({ title, heading, xLabel, label: selected })));
+	let held = $state.raw(untrack(() => ({ title, intro, heading, xLabel, label: selected })));
 	let shownTitle = $derived(swapping ? held.title : title);
+	let shownIntro = $derived(swapping ? held.intro : intro);
 	let shownHeading = $derived(swapping ? held.heading : heading);
 	let shownXLabel = $derived(swapping ? held.xLabel : xLabel);
 	let selLabel = $derived(swapping ? held.label : selected);
@@ -138,21 +142,65 @@
 		return { strong: mid + (strongUp ? -9 : 9), weak: mid + (strongUp ? 9 : -9) };
 	});
 
+	// Value labels: each sits above or below its point, wherever its box clears both points in
+	// the column, the other value label and the category labels under the axis. Candidate
+	// baselines relative to the point, in order of preference (just above, just below, then
+	// one step further out for points that sit almost on top of each other).
+	const OFFSETS = [-14, 26, -30, 42];
+	/** @param {[number, number, number, number]} a @param {[number, number, number, number]} b */
+	const overlap = (a, b) =>
+		Math.max(0, Math.min(a[2], b[2]) - Math.max(a[0], b[0])) * Math.max(0, Math.min(a[3], b[3]) - Math.max(a[1], b[1]));
+	/** Box of a 14px value label such as "100%". @param {number} i @param {number} base @param {number} v @returns {[number, number, number, number]} */
+	const valBox = (i, base, v) => {
+		const w = `${v.toFixed(0)}%`.length * 8.5 + 4;
+		return [cx(i) - w / 2, base - 13, cx(i) + w / 2, base + 3];
+	};
+	let valY = $derived.by(() => {
+		/** @type {{ strong: number[], weak: number[] }} */
+		const out = { strong: [], weak: [] };
+		const floor = H - pad.bottom + 4; // the category labels start below this
+		shownPoints.forEach((p, i) => {
+			// Only one label is drawn when both lines share a value
+			const same = Math.abs(p.strong - p.weak) < 0.5;
+			/** @type {[number, number, number, number][]} */
+			const pts = [p.strong, p.weak].map((v) => [cx(i) - 9, y(v) - 9, cx(i) + 9, y(v) + 9]);
+			let best = { c: Infinity, s: OFFSETS[0], w: OFFSETS[0] };
+			OFFSETS.forEach((s, si) => {
+				(same ? [OFFSETS[0]] : OFFSETS).forEach((w, wi) => {
+					const boxes = [valBox(i, y(p.strong) + s, p.strong)];
+					if (!same) boxes.push(valBox(i, y(p.weak) + w, p.weak));
+					let c = si + (same ? 0 : wi); // small preference for the nearer, upper spots
+					for (const b of boxes) {
+						for (const q of pts) c += 100 * overlap(b, q);
+						if (b[3] > floor) c += 100 * (b[3] - floor) * (b[2] - b[0]);
+					}
+					if (boxes.length === 2) c += 100 * overlap(boxes[0], boxes[1]);
+					if (c < best.c) best = { c, s, w };
+				});
+			});
+			out.strong.push(y(p.strong) + best.s);
+			out.weak.push(y(p.weak) + best.w);
+		});
+		return out;
+	});
+
 	/** Axis-aligned boxes [x0, y0, x1, y1] of everything the "you are here" label must not cover. */
 	let obstacles = $derived.by(() => {
 		/** @type {[number, number, number, number][]} */
 		const boxes = [];
 		shownPoints.forEach((p, i) => {
-			for (const [v, other] of [[p.strong, p.weak], [p.weak, p.strong]]) {
+			for (const key of /** @type {const} */ (['strong', 'weak'])) {
+				const v = p[key];
 				boxes.push([cx(i) - 8, y(v) - 8, cx(i) + 8, y(v) + 8]);
-				const base = labelAbove(v, other) ? y(v) - 14 : y(v) + 26;
-				boxes.push([cx(i) - 20, base - 14, cx(i) + 20, base + 3]);
+				boxes.push(valBox(i, valY[key][i], v));
 			}
 		});
 		for (const ly of [endY.strong, endY.weak]) boxes.push([cx(last) + 20, ly - 9, cx(last) + 150, ly + 9]);
 		// Band title and subtitle over the selected column, and the category labels under the axis
 		boxes.push([cx(selIndex) - step / 2, pad.top - 50, cx(selIndex) + step / 2, pad.top - 4]);
 		boxes.push([pad.left, H - pad.bottom + 6, pad.left + innerW, H]);
+		// The y-axis title and percentage ticks
+		boxes.push([0, pad.top - 10, pad.left - 4, pad.top + innerH + 10]);
 		return boxes;
 	});
 
@@ -166,7 +214,7 @@
 		const yy = y(v);
 		// Try the label diagonally up/down and left/right of the point, then straight above or below;
 		// keep the first one that covers the least
-		const TW = 124; // width of "you are here", with a little room
+		const TW = 96; // "you are here" renders 86 wide at 20px; a little room either side
 		const preferLeft = i > last / 2;
 		const options = [
 			{ dx: preferLeft ? -1 : 1, dy: -1 },
@@ -187,7 +235,7 @@
 				arrow = [x - 8, up ? yy - 54 : yy + 10, x + 8, up ? yy - 10 : yy + 54];
 			} else if (o.dy === 0) {
 				// Level with the point, short straight arrow
-				box = o.dx > 0 ? [x + 36, yy - 14, x + 36 + TW, yy + 10] : [x - 36 - TW, yy - 14, x - 36, yy + 10];
+				box = o.dx > 0 ? [x + 36, yy - 14, x + 36 + TW, yy + 13] : [x - 36 - TW, yy - 14, x - 36, yy + 13];
 				arrow = o.dx > 0 ? [x + 10, yy - 7, x + 32, yy + 7] : [x - 32, yy - 7, x - 10, yy + 7];
 			} else {
 				const x0 = o.dx > 0 ? x + 60 : x - 60 - TW;
@@ -212,7 +260,7 @@
 	let drawn = $state(false); // lines draw themselves the first time the chart is seen
 
 	$effect(() => {
-		if (!swapping) held = { title, heading, xLabel, label: sel.label };
+		if (!swapping) held = { title, intro, heading, xLabel, label: sel.label };
 	});
 
 	$effect(() => {
@@ -246,7 +294,7 @@
 <figure class="chart" class:compact class:drawn class:leaving use:inview={() => (drawn = true)}>
 	<figcaption>
 		<h2>{shownTitle}</h2>
-		<p class="q">{intro}</p>
+		{#if shownIntro}<p class="q">{shownIntro}</p>{/if}
 	</figcaption>
 
 	{#if !compact}
@@ -288,6 +336,10 @@
 				<text class="tick count" class:small={p.n < MIN_N} x={cx(i)} y={H - pad.bottom + 40} text-anchor="middle">{count(p.n)}</text>
 			{/each}
 
+			{#if yLabel}
+				<text class="axis-title" transform="translate(16,{pad.top + innerH / 2}) rotate(-90)" text-anchor="middle">{yLabel}</text>
+			{/if}
+
 			{#if shownXLabel}
 				<text class="axis-title" x={pad.left + innerW / 2} y={H + 14} text-anchor="middle">{shownXLabel}</text>
 			{/if}
@@ -304,7 +356,7 @@
 							class="val"
 							class:small={shownPoints[i].n < MIN_N}
 							x={cx(i)}
-							y={labelAbove(v, other[i]) ? y(v) - 14 : y(v) + 26}
+							y={(l.key === 'strong' ? valY.strong : valY.weak)[i]}
 							text-anchor="middle"
 							fill={Math.abs(v - other[i]) < 0.5 ? 'var(--muted)' : l.color}
 						>
@@ -388,6 +440,10 @@
 	{#if footer && !compact}
 		<footer>{footer}</footer>
 	{/if}
+
+	{#if source}
+		<footer>{source}</footer>
+	{/if}
 </figure>
 
 <style>
@@ -444,6 +500,7 @@
 	/* Rewriting the contents when the data changes (see `leaving` above). Only what differs
 	   between questions fades out and back in; the frame, axis and gridlines stay put. */
 	h2,
+	.q,
 	.xl,
 	.count,
 	.axis-title,
@@ -453,6 +510,7 @@
 		transition: opacity 300ms ease;
 	}
 	.chart.leaving h2,
+	.chart.leaving .q,
 	.chart.leaving .xl,
 	.chart.leaving .count,
 	.chart.leaving .axis-title,
@@ -467,9 +525,6 @@
 		opacity: 0;
 		/* Fade only, so the lines and band reset instantly while hidden */
 		transition: opacity 300ms ease;
-	}
-	.compact .q {
-		display: none;
 	}
 	.plot svg {
 		display: block;

@@ -12,6 +12,7 @@
 	import YourAnswers from '#lib/components/YourAnswers.svelte';
 	import Interlude from '#lib/components/Interlude.svelte';
 	import { cleanRow, COLUMNS, NOT_THIRD, PLACE_TYPES, VIEWS } from '#lib/survey0.js';
+	import { studentSource } from '#lib/sources.js';
 	import belongingByServices from '#lib/data/belonging-by-services.json';
 	/**
 	 * Storyboard for our own survey of undergrad students (static/survey_0.csv).
@@ -381,7 +382,11 @@
 						title={lineScene === 'lines'
 							? 'Belonging and mental health trend among students'
 							: 'More time at their favourite place goes with a stronger sense of belonging'}
-						intro=""
+						intro={lineScene === 'lines'
+							? 'Share of students who feel strongly or weakly connected, by self-rated mental health'
+							: 'Share of students who feel strongly or weakly connected, by hours a week at their favourite place'}
+						yLabel="% of students in group"
+						source={studentSource(rows.length)}
 						pickerLegend=""
 						points={lineScene === 'lines' ? mhPoints : hoursPoints}
 						bind:selected={

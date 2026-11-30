@@ -1,5 +1,6 @@
 <script>
 	import { inview } from '#lib/inview.js';
+	import { studentSource } from '#lib/sources.js';
 	/**
 	 * Bar view for one column of survey_0.csv. Counts are computed from `rows` (the caller passes
 	 * the subset filtered by every *other* view), so the view recomputes when filters change.
@@ -84,7 +85,8 @@
 	</ul>
 
 	<footer>
-		{n} of {total} students{filtered ? ' (filtered)' : ''} · click a bar to filter the other charts
+		<p>{n} of {total} students{filtered ? ' (filtered)' : ''} · click a bar to filter the other chart</p>
+		<p>{studentSource(total)}</p>
 	</footer>
 </figure>
 
@@ -227,8 +229,13 @@
 		margin-left: 0.2rem;
 	}
 	footer {
+		display: grid;
+		gap: 0.2rem;
 		font-size: 0.75rem;
 		color: var(--muted);
+	}
+	footer p {
+		margin: 0;
 	}
 	@media (max-width: 480px) {
 		button {

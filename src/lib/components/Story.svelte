@@ -6,6 +6,7 @@
 	import BelongingLines from '#lib/components/BelongingLines.svelte';
 	import Interlude from '#lib/components/Interlude.svelte';
 	import ThirdSpaces from '#lib/components/ThirdSpaces.svelte';
+	import { CITY_SOURCE } from '#lib/sources.js';
 
 	/**
 	 * Scrollytelling storyboard: a sticky chart panel that changes as text steps scroll past
@@ -196,7 +197,11 @@
 						id="story-lines"
 						compact
 						title={lineStep.scene === 'mh' ? 'Belonging and mental health are correlated' : 'People who use community services more often feel they belong more'}
-						intro=""
+						intro={lineStep.scene === 'mh'
+							? 'Share of Torontonians with a strong or weak sense of belonging, by self-rated mental health'
+							: 'Share of Torontonians with a strong or weak sense of belonging, by use of community services in the past 12 months'}
+						yLabel="% of people in group"
+						source={CITY_SOURCE}
 						pickerLegend=""
 						points={lineStep.scene === 'mh' ? mhPoints : servicePoints}
 						selected={lineStep.selected}

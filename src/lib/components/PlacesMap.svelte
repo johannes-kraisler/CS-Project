@@ -19,6 +19,7 @@
 	import { inview } from '#lib/inview.js';
 	import { reducedMotion } from '#lib/motion.js';
 	import { NOT_THIRD, PLACE_STYLE, placeStyle } from '#lib/survey0.js';
+	import { studentSource } from '#lib/sources.js';
 
 	/**
 	 * Zoomable map of students' favourite places (x / y columns of survey_0.csv, which belong to
@@ -148,6 +149,7 @@
 <figure class="chart">
 	<figcaption>
 		<h2>Where students usually connect</h2>
+		<p class="sub">Favourite places named by the students we surveyed</p>
 	</figcaption>
 
 	<div class="controls">
@@ -252,6 +254,8 @@
 			<p class="muted">Click a dot to see the place and how that student answered.</p>
 		{/if}
 	</div>
+
+	<footer>{studentSource(total)}</footer>
 </figure>
 
 <style>
@@ -269,6 +273,17 @@
 	h2 {
 		margin: 0;
 		font: 600 1.15rem/1.2 var(--font-display);
+	}
+	.sub {
+		margin: 0.3rem 0 0;
+		color: var(--muted);
+		font-size: 0.85rem;
+		line-height: 1.4;
+	}
+	footer {
+		font-size: 0.75rem;
+		color: var(--muted);
+		line-height: 1.45;
 	}
 	.controls {
 		display: flex;

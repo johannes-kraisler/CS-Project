@@ -1,5 +1,6 @@
 <script>
 	import { inview } from '#lib/inview.js';
+	import { CITY_SOURCE } from '#lib/sources.js';
 	/**
 	 * Horizontal bar chart for one survey question.
 	 * @type {{
@@ -79,6 +80,7 @@
 		{#if comparing}
 			<span class="legend"><span class="marker-key"></span>All ages</span>
 		{/if}
+		<span class="source">{CITY_SOURCE}</span>
 	</footer>
 </figure>
 
@@ -178,6 +180,9 @@
 		font-size: 0.75rem;
 		color: var(--muted);
 		font-variant-numeric: tabular-nums;
+	}
+	.source {
+		flex-basis: 100%;
 	}
 	.legend {
 		display: inline-flex;

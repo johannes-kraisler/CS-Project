@@ -1,6 +1,7 @@
 <script>
 	import { hierarchy, pack } from 'd3';
 	import { inview } from '#lib/inview.js';
+	import { studentSource } from '#lib/sources.js';
 	import { NOT_THIRD, placeStyle } from '#lib/survey0.js';
 
 	/**
@@ -141,6 +142,7 @@
 <figure class="chart" class:popped use:inview={() => (popped = true)}>
 	<figcaption>
 		<h2>Where students like to socialize</h2>
+		<p class="sub">Bubble size shows how many students named each type of place</p>
 	</figcaption>
 
 	<div class="cloud">
@@ -200,6 +202,8 @@
 			<p class="muted">Click a bubble to see which places students named.</p>
 		{/if}
 	</div>
+
+	<footer>{studentSource(total)}</footer>
 </figure>
 
 <style>
@@ -241,6 +245,17 @@
 	h2 {
 		margin: 0;
 		font: 600 1.15rem/1.2 var(--font-display);
+	}
+	.sub {
+		margin: 0.3rem 0 0;
+		color: var(--muted);
+		font-size: 0.85rem;
+		line-height: 1.4;
+	}
+	footer {
+		font-size: 0.75rem;
+		color: var(--muted);
+		line-height: 1.45;
 	}
 	.cloud svg {
 		display: block;
