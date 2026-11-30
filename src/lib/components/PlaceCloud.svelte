@@ -3,6 +3,7 @@
 	import { inview } from '#lib/inview.js';
 	import { studentSource } from '#lib/sources.js';
 	import { NOT_THIRD, placeStyle } from '#lib/survey0.js';
+	import Tooltip, { clearsTip, tipAtElement, tipAtPointer } from './Tooltip.svelte';
 
 	/**
 	 * Bubble "word cloud" of favourite-place categories (column "What type of place is this? (1)").
@@ -26,6 +27,15 @@
 
 	// Display names and colours come from the shared list, so the map uses the same ones
 	const styleOf = placeStyle;
+
+	/** @type {import('./Tooltip.svelte').Tip | null} */
+	let tip = $state(null);
+	/** Count and the first few place names (each name once). @param {{ count: number, names: string[] }} b */
+	const tipLines = (b) => {
+		const names = [...new Set(b.names.filter(Boolean))];
+		const shown = names.slice(0, 3).join(', ') + (names.length > 3 ? ', …' : '');
+		return [`${b.count} ${b.count === 1 ? 'student' : 'students'}`, ...(shown ? [shown] : [])];
+	};
 
 	let categories = $derived.by(() => {
 		/** @type {Map<string, string[]>} */
@@ -166,6 +176,11 @@
 							selected = b.category === selected ? null : b.category;
 						}
 					}}
+					onpointerover={(e) => (tip = tipAtPointer(e, b.name, tipLines(b), b.category))}
+					onpointermove={(e) => (tip = tipAtPointer(e, b.name, tipLines(b), b.category))}
+					onpointerleave={(e) => clearsTip(e) && (tip = null)}
+					onfocus={(e) => (tip = tipAtElement(e.currentTarget, b.name, tipLines(b), b.category))}
+					onblur={() => (tip = null)}
 				>
 					<circle r={b.r} style:--c={b.color} class:not-third={b.category === NOT_THIRD} />
 					{#each lines(b.name) as line, li (li)}
@@ -180,12 +195,11 @@
 					<text class="n" y={(lines(b.name).length / 2) * fs * 1.1 + 4} font-size={Math.max(11, fs * 0.78)} text-anchor="middle" dominant-baseline="middle">
 						{b.count} {b.count === 1 ? 'student' : 'students'}
 					</text>
-					<title>{b.name}: {b.count}</title>
 				</g>
 			{/each}
 			{#if youMark}
 				<!-- Arrow from the label to the edge of the reader's bubble -->
-				<g class="you" aria-hidden="true">
+				<g class="you" data-tip-avoid aria-hidden="true">
 					<path d={youMark.d} />
 					<text x={youMark.tx} y={youMark.ty} text-anchor="middle" dominant-baseline="middle">you are here</text>
 				</g>
@@ -204,6 +218,7 @@
 	</div>
 
 	<footer>{studentSource(total)}</footer>
+	<Tooltip {tip} />
 </figure>
 
 <style>

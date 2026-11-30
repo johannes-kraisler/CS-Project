@@ -1,6 +1,7 @@
 <script>
 	import { inview } from '#lib/inview.js';
 	import { CITY_SOURCE } from '#lib/sources.js';
+	import Tooltip, { clearsTip, tipAtElement, tipAtPointer } from './Tooltip.svelte';
 	/**
 	 * Horizontal bar chart for one survey question.
 	 * @type {{
@@ -37,6 +38,12 @@
 	let noAnswer = $derived(pct(question.noAnswer[age], age));
 	let comparing = $derived(age !== 'all');
 	let ready = $state(false); // bars grow in from 0 the first time the chart is seen
+
+	/** @type {import('./Tooltip.svelte').Tip | null} */
+	let tip = $state(null);
+	/** @param {{ label: string, value: number, overall: number }} row */
+	const tipLines = (row) =>
+		comparing ? [`${ageLabel}: ${row.value.toFixed(0)}%`, `All ages: ${row.overall.toFixed(0)}%`] : [`All ages: ${row.value.toFixed(0)}%`];
 </script>
 
 <figure class="chart" use:inview={() => (ready = true)}>
@@ -47,16 +54,22 @@
 
 	<ul class="bars" aria-label="{question.title}, {ageLabel}">
 		{#each rows as row, i (row.label)}
-			<li style:--i={i}>
+			<!-- Focusable so the tooltip also shows from the keyboard -->
+			<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
+			<li
+				style:--i={i}
+				tabindex="0"
+				onpointerover={(e) => (tip = tipAtPointer(e, row.label, tipLines(row)))}
+				onpointermove={(e) => (tip = tipAtPointer(e, row.label, tipLines(row)))}
+				onpointerleave={(e) => clearsTip(e) && (tip = null)}
+				onfocus={(e) => (tip = tipAtElement(e.currentTarget, row.label, tipLines(row)))}
+				onblur={() => (tip = null)}
+			>
 				<span class="label">{row.label}</span>
 				<span class="track">
 					<span class="bar" style:width="{ready ? (row.value / max) * 100 : 0}%" style:background-color={row.color}></span>
 					{#if comparing}
-						<span
-							class="marker"
-							style:left="{(row.overall / max) * 100}%"
-							title="All ages: {row.overall.toFixed(0)}%"
-						></span>
+						<span class="marker" style:left="{(row.overall / max) * 100}%"></span>
 					{/if}
 				</span>
 				<span class="value">{row.value.toFixed(0)}%</span>
@@ -82,6 +95,7 @@
 		{/if}
 		<span class="source">{CITY_SOURCE}</span>
 	</footer>
+	<Tooltip {tip} />
 </figure>
 
 <style>
@@ -113,6 +127,11 @@
 		padding: 0;
 		display: grid;
 		gap: 0.6rem;
+	}
+	.bars li:focus-visible {
+		outline: 2px solid var(--accent);
+		outline-offset: 3px;
+		border-radius: 4px;
 	}
 	.bars li {
 		display: grid;

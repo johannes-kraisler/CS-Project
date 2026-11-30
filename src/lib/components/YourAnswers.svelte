@@ -148,6 +148,8 @@
 		padding: 4rem 0 6rem;
 	}
 	.card {
+		/* Padding inside the width, so the card never grows past the page on a phone */
+		box-sizing: border-box;
 		width: min(100%, 52rem);
 		display: grid;
 		gap: 1.3rem;
