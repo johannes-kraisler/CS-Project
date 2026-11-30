@@ -166,7 +166,7 @@
 	.you {
 		position: absolute;
 		/* Theme accent purple (the site's annotation colour), a touch deeper so it reads as text */
-		color: color-mix(in srgb, var(--accent) 80%, var(--ink));
+		color: color-mix(in srgb, var(--accent) 75%, var(--ink));
 		font: 700 0.9rem / 1.2 var(--font-display);
 		white-space: nowrap;
 		pointer-events: none;

@@ -91,7 +91,7 @@
 		rotate: -3deg;
 		font: 400 clamp(1.7rem, 2.6vw, 2.3rem) / 1.1 var(--font-display);
 		/* Theme purple, a touch deeper so the name stays readable on the paper */
-		color: color-mix(in srgb, var(--accent) 80%, var(--ink));
+		color: color-mix(in srgb, var(--accent) 75%, var(--ink));
 		white-space: nowrap;
 		opacity: 0;
 		transition: opacity 700ms var(--ease-out) 1400ms;

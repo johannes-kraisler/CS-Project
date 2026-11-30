@@ -113,6 +113,9 @@ work.
 - Long free-text names are shortened for display (`NAME_SHORT`), e.g. "Cool events".
 - `PLACE_TYPES` and `PLACE_STYLE` are the single source of group names, order and colours. The
   word cloud, the map and the quiz must all read from them.
+- Each Third Place group has its own Okabe-Ito colour (Friend's place is a lighter green, next to
+  Park's green). Not a Third Place is light grey with a dashed outline. The map legend has two
+  headed parts ("Third Places" and "Not a Third Place") and still filters by group.
 - The "no regular place to socialize" figure counts the **Not a Third Place** group. Do not use the separate
   yes/no question "Do you have a place you regularly go to socialize…?": many students answered
   "No" while still naming a café, park or lounge.
@@ -143,12 +146,14 @@ charts, the map and the word cloud always show all students (plus the reader, if
 - **Fonts:** Caveat for display text, Kalam for body text, Patrick Hand for small "mono" labels.
 - **Colours:** only the Okabe-Ito tokens in `theme.css`. Use the data roles consistently:
   - Blue means good or strong; orange to vermillion means bad or weak; yellow means in between.
+  - Place types (map and bubble chart) each have their own colour from `PLACE_STYLE`; light grey
+    with a dashed outline means not a Third Place.
   - Order categorical scales from best to worst, e.g. mental health from Excellent to Poor and
     connection from 5 to 1.
   - Yellow (`--oi-yellow`) is the highlighter and the stars.
   - Reddish purple (`--accent`) is the annotation colour: progress bar, markers, captions such as
     "Ray Oldenburg, Sociologist", and the "you are here" marker. When purple is used for text,
-    deepen it with `color-mix(in srgb, var(--accent) 80%, var(--ink))` so it stays readable.
+    deepen it with `color-mix(in srgb, var(--accent) 75%, var(--ink))` so it reaches at least 4.5:1.
     Never use it for body text.
 - **Decoration:** yellow stars that draw themselves in, the faint Toronto sketch (`Backdrop`) and
   the classroom sketch (`ClassroomBackdrop`). Background pictures must be faded and must clear

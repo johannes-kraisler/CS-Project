@@ -79,6 +79,11 @@
 			.filter((t) => located.some((r) => r.placeType === t))
 			.map((t) => ({ id: t, ...placeStyle(t) }))
 	);
+	// Two-part legend: Third Place groups, then everything else
+	let legendGroups = $derived([
+		{ head: 'Third Places', items: legend.filter((g) => g.id !== NOT_THIRD) },
+		{ head: 'Not a Third Place', items: legend.filter((g) => g.id === NOT_THIRD) }
+	]);
 
 	let points = $derived(
 		located.map((r) => {
@@ -217,26 +222,35 @@
 	</div>
 
 	<div class="below">
-		<ul class="legend" aria-label="Show only these types of place">
-			{#each legend as g (g.id)}
-				{@const on = shownTypes.includes(g.id)}
-				<li>
-					<button
-						type="button"
-						class:on
-						class:off={shownTypes.length > 0 && !on}
-						aria-pressed={on}
-						onclick={() => toggleType(g.id)}
-						title={on ? 'Click to stop showing only this type' : `Show only ${g.name}`}
-					>
-						<span class="swatch" class:not-third={g.id === NOT_THIRD} style:background={g.color}></span>{g.name}
-					</button>
-				</li>
+		<div class="legend" role="group" aria-label="Show only these types of place">
+			{#each legendGroups as grp (grp.head)}
+				{#if grp.items.length}
+					<div>
+						<p class="legend-head">{grp.head}</p>
+						<ul>
+							{#each grp.items as g (g.id)}
+								{@const on = shownTypes.includes(g.id)}
+								<li>
+									<button
+										type="button"
+										class:on
+										class:off={shownTypes.length > 0 && !on}
+										aria-pressed={on}
+										onclick={() => toggleType(g.id)}
+										title={on ? 'Click to stop showing only this type' : `Show only ${g.name}`}
+									>
+										<span class="swatch" class:not-third={g.id === NOT_THIRD} style:background={g.color}></span>{g.name}
+									</button>
+								</li>
+							{/each}
+							{#if grp === legendGroups.findLast((x) => x.items.length) && shownTypes.length}
+								<li><button type="button" class="all" onclick={() => (shownTypes = [])}>Show all ×</button></li>
+							{/if}
+						</ul>
+					</div>
+				{/if}
 			{/each}
-			{#if shownTypes.length}
-				<li><button type="button" class="all" onclick={() => (shownTypes = [])}>Show all ×</button></li>
-			{/if}
-		</ul>
+		</div>
 		<p class="count">
 			{shownCount} of {total} students' places shown{countNote ? ` (${countNote})` : ''}
 		</p>
@@ -331,9 +345,9 @@
 		margin: 0;
 		padding: 0.2rem 0.6rem;
 		border-radius: 6px;
-		background: color-mix(in srgb, var(--surface) 90%, transparent);
+		background: var(--surface); /* solid, so the purple hint keeps 4.5:1 */
 		font-size: 0.78rem;
-		color: color-mix(in srgb, var(--accent) 80%, var(--ink));
+		color: color-mix(in srgb, var(--accent) 75%, var(--ink));
 		pointer-events: none;
 	}
 	svg {
@@ -405,25 +419,51 @@
 		justify-content: space-between;
 		gap: 0.4rem 1rem;
 	}
-	/* Even rows across the full width under the map: three equal columns (two on a phone),
-	   so nine groups make three full rows */
+	/* Two parts across the full width under the map, each with a heading: the Third Place groups
+	   in three equal columns, and everything else in a fourth beside them. On a phone they stack,
+	   two columns each. */
 	.legend {
 		flex: 1 1 100%;
+		display: grid;
+		grid-template-columns: 3fr 1fr;
+		gap: 0.3rem 1rem;
+		font-size: 0.78rem;
+		color: var(--muted);
+	}
+	.legend > div:last-child:not(:first-child) {
+		border-left: 1.5px dashed var(--line);
+		padding-left: 0.6rem;
+	}
+	.legend-head {
+		margin: 0 0 0 0.55rem;
+		font-family: var(--font-mono);
+		font-size: 0.85rem;
+		color: var(--ink);
+	}
+	.legend ul {
 		list-style: none;
 		margin: 0;
 		padding: 0;
 		display: grid;
 		grid-template-columns: repeat(3, minmax(0, 1fr));
-		gap: 0.15rem 1rem;
-		font-size: 0.78rem;
-		color: var(--muted);
+		gap: 0.1rem 1rem;
 	}
 	.legend li {
 		display: flex;
 	}
+	.legend > div:last-child:not(:first-child) ul {
+		grid-template-columns: minmax(0, 1fr);
+	}
 	@media (max-width: 560px) {
 		.legend {
+			grid-template-columns: minmax(0, 1fr);
+		}
+		.legend ul {
 			grid-template-columns: repeat(2, minmax(0, 1fr));
+		}
+		.legend > div:last-child:not(:first-child) {
+			border-left: none;
+			padding-left: 0;
 		}
 	}
 	.legend button {
@@ -431,7 +471,7 @@
 		align-items: center;
 		text-align: left;
 		gap: 0.35rem;
-		padding: 0.2rem 0.55rem;
+		padding: 0.08rem 0.55rem;
 		border: 1.5px solid transparent;
 		border-radius: 999px;
 		background: none;

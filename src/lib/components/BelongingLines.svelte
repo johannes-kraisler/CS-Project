@@ -460,7 +460,7 @@
 		stroke-linejoin: round;
 	}
 	.you text {
-		fill: color-mix(in srgb, var(--accent) 80%, var(--ink));
+		fill: color-mix(in srgb, var(--accent) 75%, var(--ink));
 		paint-order: stroke;
 		stroke: var(--surface);
 		stroke-width: 5px;

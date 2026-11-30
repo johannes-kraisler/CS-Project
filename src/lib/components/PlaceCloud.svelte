@@ -215,7 +215,7 @@
 		stroke-linejoin: round;
 	}
 	.you text {
-		fill: color-mix(in srgb, var(--accent) 80%, var(--ink));
+		fill: color-mix(in srgb, var(--accent) 75%, var(--ink));
 		paint-order: stroke;
 		stroke: var(--surface);
 		stroke-width: 5px;
@@ -298,6 +298,11 @@
 	.bubble.sel circle {
 		fill: color-mix(in srgb, var(--c) 58%, var(--surface));
 	}
+	/* The grey bubble keeps its fill on hover, so its count stays readable; the outline shows it */
+	.bubble:hover circle.not-third,
+	.bubble.sel circle.not-third {
+		fill: color-mix(in srgb, var(--c) 45%, var(--surface));
+	}
 	.bubble.sel circle,
 	.bubble:focus-visible circle {
 		stroke: var(--fg);
@@ -309,9 +314,10 @@
 		font-weight: 600;
 		pointer-events: none;
 	}
-	/* Counts are lighter than the names, but still about 4.6:1 on the darkest (blue) bubble */
+	/* Counts are lighter than the names, but still at least 4.5:1 on every bubble, hovered too
+	   (the darkest is Campus blue, at 4.7:1) */
 	.n {
-		fill: color-mix(in srgb, var(--ink) 25%, var(--muted));
+		fill: color-mix(in srgb, var(--ink) 50%, var(--muted));
 		font-weight: 400;
 		font-variant-numeric: tabular-nums;
 		pointer-events: none;

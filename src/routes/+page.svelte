@@ -27,11 +27,10 @@
 		weak: g.weak
 	}));
 
-	// Ordinal palettes: best-to-worst (or never-to-most) per question.
+	// Ordinal palettes: best-to-worst per question.
 	const palettes = {
 		mental_health: ['var(--good-2)', 'var(--good-1)', 'var(--mid)', 'var(--bad-1)', 'var(--bad-2)'],
-		belonging: ['var(--good-2)', 'var(--good-1)', 'var(--bad-1)', 'var(--bad-2)'],
-		services: ['var(--seq-1)', 'var(--seq-2)', 'var(--seq-3)', 'var(--seq-4)']
+		belonging: ['var(--good-2)', 'var(--good-1)', 'var(--bad-1)', 'var(--bad-2)']
 	};
 </script>
 
