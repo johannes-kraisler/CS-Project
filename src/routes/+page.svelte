@@ -55,12 +55,11 @@
 	<div class="hero-inner">
 		<p class="mono eyebrow"><span class="hl-marker">City of Toronto Public Survey · weighted results</span></p>
 		<h1>
-			<span class="line">Wellbeing and Belonging</span>
-			<span class="em">in Toronto</span>
+			<span class="line">Where do we</span>
+			<span class="em">belong?</span>
 		</h1>
 		<p class="deck">
-			Mental health and belonging go hand in hand, and belonging needs a place to grow. A story for U&nbsp;of&nbsp;T
-			undergraduates and the campus and city staff who run student spaces.
+			How age, community space, and belonging shape mental health in Toronto, and places that can change this.
 		</p>
 		<p class="mono byline">By Benny Konishi and Anastasiia Lemish</p>
 		<ul class="meta mono" aria-label="Data sources">

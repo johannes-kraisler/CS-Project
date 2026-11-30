@@ -45,9 +45,12 @@
 		});
 	let error = $state('');
 
-	const mentalHealthView = VIEWS.find((v) => v.field === 'mentalHealth');
+	/** @typedef {(typeof VIEWS)[number] & { question?: string }} View */
+	// Both views exist in VIEWS; the casts tell the type checker so
+	const mentalHealthView = /** @type {View} */ (VIEWS.find((v) => v.field === 'mentalHealth'));
+	/** @type {View} */
 	const belongingView = {
-		...VIEWS.find((v) => v.field === 'connection'),
+		.../** @type {View} */ (VIEWS.find((v) => v.field === 'connection')),
 		title: 'Sense of belonging',
 		// Wording shown under the chart title (the CSV column itself is unchanged)
 		question: 'How connected do you feel to the people in your surroundings?',

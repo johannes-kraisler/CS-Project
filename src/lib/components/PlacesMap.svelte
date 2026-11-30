@@ -20,6 +20,7 @@
 	import { reducedMotion } from '#lib/motion.js';
 	import { NOT_THIRD, PLACE_STYLE, placeStyle } from '#lib/survey0.js';
 	import { studentSource } from '#lib/sources.js';
+	import Tooltip, { clearsTip, tipAtElement, tipAtPointer } from './Tooltip.svelte';
 
 	/**
 	 * Zoomable map of students' favourite places (x / y columns of survey_0.csv, which belong to
@@ -107,13 +108,23 @@
 	let selected = $derived(points.find((p) => p.id === selectedId && isShown(p)) ?? null);
 	let campusXY = $derived(projection(CAMPUS) ?? [0, 0]);
 
+	/** @type {import('./Tooltip.svelte').Tip | null} */
+	let tip = $state(null);
+	/** @param {{ placeName: string, placeType: string | null, connection: number | null }} p */
+	const tipText = (p) => /** @type {[string, string[]]} */ ([
+		p.placeName || 'Unnamed place',
+		[p.placeType ? placeStyle(p.placeType).name : 'Type not given', `Connection: ${p.connection ?? '–'} out of 5`]
+	]);
+
+	// d3 ships no types here, and .transition() is added to selections at runtime by d3-transition
+	const svgSel = () => /** @type {any} */ (select(svgEl));
 	/** @param {number} factor */
-	const zoomBy = (factor) => select(svgEl).transition().duration(350).call(zoomBehaviour.scaleBy, factor);
-	const reset = () => select(svgEl).transition().duration(450).call(zoomBehaviour.transform, zoomIdentity);
+	const zoomBy = (factor) => svgSel().transition().duration(350).call(zoomBehaviour.scaleBy, factor);
+	const reset = () => svgSel().transition().duration(450).call(zoomBehaviour.transform, zoomIdentity);
 	const toCampus = (duration = 650) => {
 		const [cx, cy] = campusXY;
 		const s = 14;
-		select(svgEl)
+		svgSel()
 			.transition()
 			.duration(reducedMotion() ? 0 : duration)
 			.call(zoomBehaviour.transform, zoomIdentity.translate(W / 2 - s * cx, H / 2 - s * cy).scale(s));
@@ -124,7 +135,7 @@
 			.then((g) => (geo = g))
 			.catch((e) => (loadError = `Couldn't load the map outline: ${e.message}`));
 
-		zoomBehaviour = d3zoom()
+		zoomBehaviour = /** @type {any} */ (d3zoom())
 			.scaleExtent([1, 60])
 			.translateExtent([[-W, -H], [2 * W, 2 * H]])
 			// Wheel only zooms with Ctrl/Cmd held, so normal scrolling keeps moving the story.
@@ -207,7 +218,12 @@
 									selectedId = p.id === selectedId ? null : p.id;
 								}
 							}}
-						><title>{p.placeName}</title></circle>
+							onpointerover={(e) => (tip = tipAtPointer(e, ...tipText(p), p.id))}
+							onpointermove={(e) => (tip = tipAtPointer(e, ...tipText(p), p.id))}
+							onpointerleave={(e) => clearsTip(e) && (tip = null)}
+							onfocus={(e) => (tip = tipAtElement(e.currentTarget, ...tipText(p), p.id))}
+							onblur={() => (tip = null)}
+						></circle>
 						{#if p.id === selectedId && isShown(p)}
 							<text class="dot-label" y="-14" text-anchor="middle">{p.placeName}</text>
 						{/if}
@@ -270,6 +286,7 @@
 	</div>
 
 	<footer>{studentSource(total)}</footer>
+	<Tooltip {tip} />
 </figure>
 
 <style>

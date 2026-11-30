@@ -36,9 +36,13 @@ on every push to `main`; a repo admin must set **Settings → Pages → Source: 
 - Load files from `static/` with `asset('file.csv')` from `$app/paths` (no leading slash), never a
   bare `'/file.csv'`, or they break on GitHub Pages.
 
-Type-check with `npx svelte-check --threshold error`. The project currently has **15
-pre-existing type errors** (D3 typings and JSDoc gaps). A change must not add new ones; compare the
-count before and after.
+Type-check with `npx svelte-check --threshold error`. It reports **0 errors**; keep it that way.
+d3 ships no types here, so d3 calls that the checker gets wrong are cast with `/** @type {any} */`.
+
+`tests/browser-check.mjs` checks the production build in Chromium and WebKit (Safari): the full
+interaction test at 1440×900, and errors and sideways scroll only at 390×844. Its header says how
+to run it. Playwright is installed with `--no-save` and never
+added to `package.json`.
 
 ## Repository layout
 
@@ -48,7 +52,7 @@ count before and after.
 | `src/routes/+layout.svelte` | Fonts and the shared SVG `#sketch` / `#sketch-strong` pen-wobble filters |
 | `src/lib/components/Story.svelte` | Chapter 01: steps, sticky charts, statement slides, Third Places slide |
 | `src/lib/components/StudentStory.svelte` | Chapter 02: quiz, steps, sticky charts, live figures |
-| `src/lib/components/` | Charts (`BarChart`, `SurveyBars`, `BelongingLines`, `PlacesMap`, `PlaceCloud`) and story pieces (`ChapterOpener`, `Interlude`, `ThirdSpaces`, `YourAnswers`, `WordReveal`, `Backdrop`, `ClassroomBackdrop`, `Hud`, `CountUp`) |
+| `src/lib/components/` | Charts (`BarChart`, `SurveyBars`, `BelongingLines`, `PlacesMap`, `PlaceCloud`), the shared `Tooltip`, and story pieces (`ChapterOpener`, `Interlude`, `ThirdSpaces`, `YourAnswers`, `WordReveal`, `Backdrop`, `ClassroomBackdrop`, `Hud`, `CountUp`) |
 | `src/lib/survey0.js` | Cleaning and grouping rules for the student survey |
 | `src/lib/data/*.json` | Chapter 01 figures extracted from the City survey tables |
 | `src/lib/styles/theme.css` | Colour tokens, fonts and the shared scrollytelling layout |
@@ -125,6 +129,12 @@ work.
 Clicking a bar in Chapter 02's first two charts filters **only the other bar chart**. The line
 charts, the map and the word cloud always show all students (plus the reader, if added).
 
+## Tooltips
+
+Bars, line-chart columns, map dots and bubbles show `Tooltip` on hover, keyboard focus and tap.
+It adds to the click interactions, never replaces them, so don't add native `title` tooltips to the
+same items. A tap's tooltip hides when the page scrolls, and it never blocks scrolling.
+
 ## The reader's answers (quiz)
 
 - `YourAnswers` asks four of the survey's questions: mental health, connection, favourite place
@@ -137,6 +147,7 @@ charts, the map and the word cloud always show all students (plus the reader, if
   getters, not hard-coded numbers.
 - Charts mark the reader's answer with a hand-drawn arrow and "you are here". The marker must
   never overlap labels, numbers, titles or other bubbles; check this with a screenshot.
+- Every marker carries `data-tip-avoid`, so the hover tooltip never covers it.
 - The quiz does not ask for a location, so the map shows no marker.
 
 ## Visual design
@@ -186,8 +197,8 @@ charts, the map and the word cloud always show all students (plus the reader, if
 ## Checking a change
 
 1. The page loads at `http://localhost:5173/` without errors in the dev server log.
-2. `npx svelte-check --threshold error` reports no more than the 15 pre-existing errors and no
-   new warnings. Remove CSS selectors that a change leaves unused.
+2. `npx svelte-check --threshold error` reports 0 errors and no warnings. Remove CSS selectors
+   that a change leaves unused.
 3. For anything visual, take a screenshot at desktop (1440×900) and phone (390×844) widths and
    check overlaps, line breaks and colours.
 4. For anything that depends on the quiz, test with and without the reader's answers, and after

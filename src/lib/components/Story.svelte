@@ -31,7 +31,7 @@
 			age: '55+',
 			title: 'People 55+ feel the most connected',
 			text: [
-				'58% strong and 34% weak.',
+				'58% feel a strong sense of belonging and 34% a weak one.',
 				'They also report the best mental health: 67% say Excellent or Very good (city average 52%), and only 12% say Fair or Poor.'
 			]
 		},

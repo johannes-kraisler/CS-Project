@@ -1,6 +1,7 @@
 <script>
 	import { inview } from '#lib/inview.js';
 	import { studentSource } from '#lib/sources.js';
+	import Tooltip, { clearsTip, tipAtElement, tipAtPointer } from './Tooltip.svelte';
 	/**
 	 * Bar view for one column of survey_0.csv. Counts are computed from `rows` (the caller passes
 	 * the subset filtered by every *other* view), so the view recomputes when filters change.
@@ -32,6 +33,13 @@
 	let ready = $state(false); // bars grow in from 0 the first time the chart is seen
 	// The reader's own answer (added from the quiz as the row with id -1), marked "you are here".
 	let youValue = $derived(rows.find((r) => r.id === -1)?.[view.field] ?? null);
+
+	/** @type {import('./Tooltip.svelte').Tip | null} */
+	let tip = $state(null);
+	/** @param {number} count */
+	const pctOf = (count) => (n ? Math.round((count / n) * 100) : 0);
+	/** @param {{ count: number }} c */
+	const tipLines = (c) => [`${c.count} ${c.count === 1 ? 'student' : 'students'}`, `${pctOf(c.count)}% of students`];
 </script>
 
 <figure class="chart" use:inview={() => (ready = true)}>
@@ -50,7 +58,11 @@
 					class:dim={selected != null && selected !== c.value}
 					aria-pressed={selected === c.value}
 					onclick={() => onselect?.(c.value)}
-					title={selected === c.value ? 'Click to remove this filter' : `Filter to “${c.label}”`}
+					onpointerover={(e) => (tip = tipAtPointer(e, c.label, tipLines(c)))}
+					onpointermove={(e) => (tip = tipAtPointer(e, c.label, tipLines(c)))}
+					onpointerleave={(e) => clearsTip(e) && (tip = null)}
+					onfocus={(e) => (tip = tipAtElement(e.currentTarget, c.label, tipLines(c)))}
+					onblur={() => (tip = null)}
 				>
 					<span class="label">{c.label}</span>
 					<span class="track">
@@ -58,7 +70,7 @@
 						{#if youValue === c.value}
 							{#if youPlacement === 'left'}
 								<!-- In the gap between the label and the bar, pointing right at the bar -->
-								<span class="you left">
+								<span class="you left" data-tip-avoid>
 									you are here
 									<svg viewBox="0 0 30 16" aria-hidden="true">
 										<path d="M2 10 C 9 4, 17 12, 27 7 M27 7 L 19 2 M27 7 L 21 14" />
@@ -66,7 +78,7 @@
 								</span>
 							{:else}
 								<!-- Under the bar, a little to the left, with a diagonal arrow up to the bar -->
-								<span class="you below">
+								<span class="you below" data-tip-avoid>
 									you are here
 									<svg viewBox="0 0 26 20" aria-hidden="true">
 										<path d="M2 18 C 8 16, 16 10, 23 3 M23 3 L 13 4 M23 3 L 21 12" />
@@ -77,7 +89,7 @@
 					</span>
 					<span class="value">
 						{c.count}
-						<small>{n ? Math.round((c.count / n) * 100) : 0}%</small>
+						<small>{pctOf(c.count)}%</small>
 					</span>
 				</button>
 			</li>
@@ -88,6 +100,7 @@
 		<p>{n} of {total} students{filtered ? ' (filtered)' : ''} · click a bar to filter the other chart</p>
 		<p>{studentSource(total)}</p>
 	</footer>
+	<Tooltip {tip} />
 </figure>
 
 <style>

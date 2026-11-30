@@ -11,7 +11,7 @@
  * - Coded categories (Less_than_3, 36_or_greater, ...) are turned into readable labels,
  *   in the order implied by the column title.
  */
-import { timeParse } from 'd3';
+import * as d3 from 'd3';
 
 /** Exact CSV header for each field we use. */
 export const COLUMNS = {
@@ -29,7 +29,8 @@ export const COLUMNS = {
 	y: 'y'
 };
 
-const parseDate = timeParse('%m/%d/%Y %I:%M:%S %p');
+// d3 ships no types here, and timeParse's inferred type is circular, so it is typed by hand
+const parseDate = /** @type {(s: string) => Date | null} */ (/** @type {any} */ (d3).timeParse('%m/%d/%Y %I:%M:%S %p'));
 
 /** @param {string | undefined} v */
 const first = (v) => (v ?? '').split(',')[0].trim();

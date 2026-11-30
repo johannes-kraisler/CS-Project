@@ -2,6 +2,7 @@
 	import { untrack } from 'svelte';
 	import { inview } from '#lib/inview.js';
 	import { reducedMotion } from '#lib/motion.js';
+	import Tooltip, { clearsTip, tipAtElement, tipAtPointer } from './Tooltip.svelte';
 	/**
 	 * Two lines across the categories of one question: % with a strong and % with a weak sense
 	 * of belonging in each category. The viewer picks a category (buttons or clicking the chart)
@@ -259,6 +260,11 @@
 	});
 	let drawn = $state(false); // lines draw themselves the first time the chart is seen
 
+	/** @type {import('./Tooltip.svelte').Tip | null} */
+	let tip = $state(null);
+	/** @param {{ label: string, n: number, strong: number, weak: number }} p */
+	const tipLines = (p) => [`${lineLabels[0]}: ${p.strong.toFixed(0)}%`, `${lineLabels[1]}: ${p.weak.toFixed(0)}%`, count(p.n)];
+
 	$effect(() => {
 		if (!swapping) held = { title, intro, heading, xLabel, label: sel.label };
 	});
@@ -370,7 +376,7 @@
 
 			{#if youMark}
 				<!-- "You are here": label off to one side (above or below, whichever is clear), arrow curving to the point -->
-				<g class="you" transform="translate({youMark.x},{youMark.y})" aria-hidden="true">
+				<g class="you" data-tip-avoid transform="translate({youMark.x},{youMark.y})" aria-hidden="true">
 					{#if youMark.dx === 0}
 						<path transform="scale(1,{-youMark.dy})" d="M0 -52 C -6 -40, 6 -24, 0 -12 M0 -12 L -7 -22 M0 -12 L 7 -22" />
 						<text x="0" y={youMark.dy < 0 ? -60 : 74} text-anchor="middle">you are here</text>
@@ -384,10 +390,30 @@
 				</g>
 			{/if}
 
-			<!-- Click a rating on the chart to select it (the buttons above are the keyboard-accessible control) -->
+			<!-- Click (or Tab to and press Enter on) a column to select it; hover, tap or focus shows its numbers -->
 			{#each shownPoints as p, i (p.label)}
-				<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
-				<rect class="hit" x={cx(i) - step / 2} y={pad.top - 52} width={step} height={innerH + 52 + 50} onclick={() => (selected = p.label)} />
+				<rect
+					class="hit"
+					x={cx(i) - step / 2}
+					y={pad.top - 52}
+					width={step}
+					height={innerH + 52 + 50}
+					role="button"
+					tabindex="0"
+					aria-label="{shownHeading(p.label)}: {tipLines(p).join(', ')}"
+					onclick={() => (selected = p.label)}
+					onkeydown={(e) => {
+						if (e.key === 'Enter' || e.key === ' ') {
+							e.preventDefault();
+							selected = p.label;
+						}
+					}}
+					onpointerover={(e) => (tip = tipAtPointer(e, shownHeading(p.label), tipLines(p), p.label))}
+					onpointermove={(e) => (tip = tipAtPointer(e, shownHeading(p.label), tipLines(p), p.label))}
+					onpointerleave={(e) => clearsTip(e) && (tip = null)}
+					onfocus={(e) => (tip = tipAtElement(e.currentTarget, shownHeading(p.label), tipLines(p), p.label))}
+					onblur={() => (tip = null)}
+				/>
 			{/each}
 		</svg>
 	</div>
@@ -444,6 +470,7 @@
 	{#if source}
 		<footer>{source}</footer>
 	{/if}
+	<Tooltip {tip} />
 </figure>
 
 <style>
@@ -584,6 +611,14 @@
 	.hit {
 		fill: transparent;
 		cursor: pointer;
+	}
+	.hit:focus {
+		outline: none;
+	}
+	.hit:focus-visible {
+		stroke: var(--accent);
+		stroke-width: 2.5;
+		stroke-dasharray: 6 4;
 	}
 	.band-title {
 		fill: var(--band);
