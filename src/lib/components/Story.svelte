@@ -7,6 +7,7 @@
 	import Interlude from '#lib/components/Interlude.svelte';
 	import ThirdSpaces from '#lib/components/ThirdSpaces.svelte';
 	import { CITY_SOURCE } from '#lib/sources.js';
+	import mhByBelonging from '#lib/data/mental-health-by-belonging.json';
 
 	/**
 	 * Scrollytelling storyboard: a sticky chart panel that changes as text steps scroll past
@@ -82,6 +83,69 @@
 
 	let mentalHealth = $derived(data.questions.find((/** @type {any} */ q) => q.id === 'mental_health'));
 	let belonging = $derived(data.questions.find((/** @type {any} */ q) => q.id === 'belonging'));
+
+	// Filters, as in Chapter 02: clicking a bar in one chart shows the other chart for that group.
+	// The City tables only cross mental health with belonging as Strong / Weak and for all ages
+	// (Table 1), so a filtered chart is for all ages, and the belonging chart keeps its four answers
+	// with each strong or weak pair sharing one bracketed bar.
+	/** @typedef {{ chart: 'mh' | 'bel', label: string } | null} Filter */
+	let filter = $state(/** @type {Filter} */ (null));
+	$effect(() => {
+		age; // a new age step starts unfiltered
+		filter = null;
+	});
+	const groupOf = (/** @type {string} */ label) => (/strong/i.test(label) ? 'strong' : 'weak');
+	const pctOf = (/** @type {number} */ n, /** @type {number} */ d) => (n / d) * 100;
+	/** Toggles a filter; a bar in the other chart replaces it. @param {'mh' | 'bel'} chart @param {string} label */
+	const toggle = (chart, label) =>
+		(filter =
+			filter?.chart === chart && (chart === 'mh' ? filter.label === label : groupOf(filter.label) === groupOf(label))
+				? null
+				: { chart, label });
+	/** @param {'strong' | 'weak'} g */
+	const belongingLabels = (g) =>
+		belonging.answers.map((/** @type {any} */ a) => a.label).filter((/** @type {string} */ l) => groupOf(l) === g);
+	let filterLabel = $derived(
+		!filter ? '' : filter.chart === 'mh' ? `Mental health: ${filter.label}` : `Belonging: ${groupOf(filter.label) === 'strong' ? 'Strong' : 'Weak'}`
+	);
+
+	/** Belonging (strong pair / weak pair) among people with the chosen mental health rating. */
+	let belongingLinked = $derived.by(() => {
+		if (filter?.chart !== 'mh') return null;
+		const label = filter.label;
+		const a = /** @type {{ label: string, counts: Record<string, number> }} */ (
+			mhByBelonging.answers.find((x) => x.label === label)
+		);
+		const strong = pctOf(a.counts.strong, a.counts.all);
+		const weak = pctOf(a.counts.weak, a.counts.all);
+		return {
+			note: `Torontonians of all ages with ${a.label.toLowerCase()} mental health`,
+			groups: [
+				{ labels: belongingLabels('strong'), value: strong, color: palettes.belonging[0] },
+				{ labels: belongingLabels('weak'), value: weak, color: palettes.belonging[3] }
+			],
+			noAnswer: 100 - strong - weak
+		};
+	});
+
+	/** Mental health among people with a strong or weak sense of belonging. */
+	let mentalHealthLinked = $derived.by(() => {
+		if (filter?.chart !== 'bel') return null;
+		const g = /** @type {'strong' | 'weak'} */ (groupOf(filter.label));
+		const groups = mhByBelonging.answers.map((a, i) => ({
+			labels: [a.label],
+			value: pctOf(a.counts[g], mhByBelonging.base[g]),
+			color: palettes.mental_health[i]
+		}));
+		return {
+			note: `Torontonians of all ages with a ${g} sense of belonging`,
+			groups,
+			noAnswer: 100 - groups.reduce((t, r) => t + r.value, 0)
+		};
+	});
+
+	let mhSelected = $derived(filter?.chart === 'mh' ? [filter.label] : []);
+	let belSelected = $derived(filter?.chart === 'bel' ? belongingLabels(groupOf(filter.label)) : []);
 
 	/** @param {string} label */
 	const mhHeading = (label) => `People with ${label.toLowerCase()} mental health`;
@@ -169,15 +233,39 @@
 		<div class="graphic">
 			<div class="stage">
 				<div class="scene">
-					<p class="scene-label mono">
-						Showing
-						{#key ageLabel}
-							<b in:sceneIn>{ageLabel}</b>
-						{/key}
-					</p>
+					<div class="toolbar">
+						<p class="scene-label mono">
+							Showing
+							{#key ageLabel}
+								<b in:sceneIn>{ageLabel}</b>
+							{/key}
+						</p>
+						{#if filter}
+							<button type="button" class="chip" onclick={() => (filter = null)} title="Remove this filter">
+								{filterLabel} <span aria-hidden="true">×</span>
+							</button>
+						{/if}
+						<button type="button" class="clear" onclick={() => (filter = null)} disabled={!filter}>Clear filters</button>
+					</div>
 					<div class="pair">
-						<BarChart question={mentalHealth} {age} {ageLabel} colors={palettes.mental_health} />
-						<BarChart question={belonging} {age} {ageLabel} colors={palettes.belonging} />
+						<BarChart
+							question={mentalHealth}
+							{age}
+							{ageLabel}
+							colors={palettes.mental_health}
+							selected={mhSelected}
+							onselect={(l) => toggle('mh', l)}
+							linked={mentalHealthLinked}
+						/>
+						<BarChart
+							question={belonging}
+							{age}
+							{ageLabel}
+							colors={palettes.belonging}
+							selected={belSelected}
+							onselect={(l) => toggle('bel', l)}
+							linked={belongingLinked}
+						/>
 					</div>
 				</div>
 			</div>
@@ -244,6 +332,50 @@
 	}
 	.card h3 {
 		padding-right: 3.5rem;
+	}
+	/* Same filter bar as Chapter 02's bar charts */
+	.toolbar {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 0.4rem 0.6rem;
+	}
+	.toolbar .scene-label {
+		margin-right: 0.4rem;
+	}
+	.chip,
+	.clear {
+		font: inherit;
+		font-size: 0.8rem;
+		padding: 0.35rem 0.8rem;
+		border-radius: 999px;
+		cursor: pointer;
+		transition:
+			background 200ms ease,
+			border-color 200ms ease;
+	}
+	.chip {
+		border: 1.5px solid var(--ink);
+		background: var(--highlight);
+		color: var(--ink);
+		font-weight: 700;
+	}
+	.clear {
+		border: 1.5px solid var(--ink);
+		background: var(--surface);
+		color: var(--fg);
+	}
+	.clear:not(:disabled):hover {
+		border-color: var(--accent);
+	}
+	.clear:disabled {
+		opacity: 0.5;
+		cursor: default;
+	}
+	.chip:focus-visible,
+	.clear:focus-visible {
+		outline: 2px solid var(--accent);
+		outline-offset: 2px;
 	}
 	.scene-label {
 		margin: 0;
