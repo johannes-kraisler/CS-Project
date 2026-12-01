@@ -53,7 +53,13 @@
 
 <header class="hero">
 	<div class="hero-inner">
-		<p class="mono eyebrow"><span class="hl-marker">City of Toronto Public Survey · weighted results</span></p>
+		<p class="mono eyebrow">
+			<span class="hl-marker">City of Toronto Public Survey · weighted results</span>
+			<!-- Anchored to the label so it never overlaps it, whatever the screen height -->
+			<svg class="doodle star-big" viewBox="0 0 100 100" aria-hidden="true">
+				<path pathLength="1" d="M50 4 L61 38 L97 38 L68 59 L79 94 L50 73 L21 94 L32 59 L3 38 L39 38 Z" />
+			</svg>
+		</p>
 		<h1>
 			<span class="line">Where do we</span>
 			<span class="em">belong?</span>
@@ -72,9 +78,6 @@
 	<!-- Margin doodles -->
 	<svg class="doodle star" viewBox="0 0 100 100" aria-hidden="true">
 		<path pathLength="1" d="M50 8 L58 40 L92 42 L64 60 L76 92 L50 72 L24 92 L36 60 L8 42 L42 40 Z" />
-	</svg>
-	<svg class="doodle star-big" viewBox="0 0 100 100" aria-hidden="true">
-		<path pathLength="1" d="M50 4 L61 38 L97 38 L68 59 L79 94 L50 73 L21 94 L32 59 L3 38 L39 38 Z" />
 	</svg>
 	<svg class="doodle spiral-red" viewBox="0 0 120 120" aria-hidden="true">
 		<path pathLength="1" d="M62 48 c4 -6 -6 -10 -8 -2 c-3 10 12 12 14 2 c3 -14 -18 -20 -26 -6 c-9 16 6 34 24 30 c18 -4 26 -24 16 -40 c-10 -16 -38 -18 -52 0 c-14 18 -6 44 18 50 h30" />
@@ -170,6 +173,7 @@
 		animation: rise 1000ms var(--ease-out) backwards;
 	}
 	.eyebrow {
+		position: relative; /* anchors the big star */
 		color: var(--ink);
 	}
 	h1 {
@@ -280,9 +284,10 @@
 	}
 	/* Red crayon doodles (Okabe-Ito vermillion) */
 	.star-big {
-		width: clamp(5rem, 11vw, 11rem);
-		top: 3%;
-		left: 12%;
+		/* Sits just above the label; also shrinks on short screens */
+		width: clamp(4rem, min(11vw, 14vh), 11rem);
+		bottom: calc(100% + 0.6rem);
+		left: 4rem;
 	}
 	.spiral-red {
 		width: clamp(5rem, 9vw, 8.5rem);
@@ -356,9 +361,11 @@
 			display: none;
 		}
 		.star-big {
-			top: 6%;
-			left: 4%;
+			left: 0;
 			width: 4rem;
+		}
+		.star {
+			top: 6%; /* clear of the label on short phones */
 		}
 	}
 
