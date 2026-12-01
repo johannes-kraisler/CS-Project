@@ -1,48 +1,49 @@
 <script>
 	import { inview } from '#lib/inview.js';
 	import { CITY_SOURCE } from '#lib/sources.js';
-	import Tooltip, { clearsTip, tipAtElement, tipAtPointer } from './Tooltip.svelte';
 	/**
-	 * Horizontal bar chart for one survey question.
+	 * Horizontal bar chart for one survey question. Clicking a bar calls `onselect`; the parent
+	 * can then pass the other chart a `linked` breakdown (e.g. belonging among people with
+	 * Excellent mental health), which replaces this chart's age bars until the bar is clicked again.
 	 * @type {{
 	 *   question: { title: string, question: string, base: Record<string, number>,
 	 *     unweightedBase: Record<string, number>, noAnswer: Record<string, number>,
 	 *     answers: { label: string, counts: Record<string, number> }[] },
 	 *   age: string,
 	 *   ageLabel: string,
-	 *   colors: string[]
+	 *   colors: string[],
+	 *   selected?: string[],
+	 *   onselect?: (label: string) => void,
+	 *   linked?: { note: string, rows: { label: string, value: number, color: string }[], noAnswer: number } | null
 	 * }}
 	 */
-	let { question, age, ageLabel, colors } = $props();
+	let { question, age, ageLabel, colors, selected = [], onselect, linked = null } = $props();
 
 	/** @param {number} count @param {string} group */
 	const pct = (count, group) => (count / question.base[group]) * 100;
 
+	/** @type {{ label: string, value: number, overall: number | null, color: string }[]} */
 	let rows = $derived(
-		question.answers.map((a, i) => ({
-			label: a.label,
-			value: pct(a.counts[age], age),
-			overall: pct(a.counts.all, 'all'),
-			color: colors[i % colors.length]
-		}))
+		linked
+			? linked.rows.map((r) => ({ ...r, overall: null }))
+			: question.answers.map((a, i) => ({
+					label: a.label,
+					value: pct(a.counts[age], age),
+					overall: pct(a.counts.all, 'all'),
+					color: colors[i % colors.length]
+				}))
 	);
 
-	// Shared axis max, rounded up to the next 10%, so bars stay comparable between age groups.
-	let max = $derived(
-		Math.ceil(
-			Math.max(...question.answers.flatMap((a) => Object.keys(a.counts).map((g) => pct(a.counts[g], g)))) / 10
-		) * 10
+	// Shared axis max, rounded up to the next 10%, so bars stay comparable between age groups
+	// (a linked breakdown can go higher, so it widens the axis while it is shown).
+	let ageMax = $derived(
+		Math.max(...question.answers.flatMap((a) => Object.keys(a.counts).map((g) => pct(a.counts[g], g))))
 	);
+	let max = $derived(Math.ceil(Math.max(ageMax, ...rows.map((r) => r.value)) / 10) * 10);
 
-	let noAnswer = $derived(pct(question.noAnswer[age], age));
-	let comparing = $derived(age !== 'all');
+	let noAnswer = $derived(linked ? linked.noAnswer : pct(question.noAnswer[age], age));
+	let comparing = $derived(!linked && age !== 'all');
 	let ready = $state(false); // bars grow in from 0 the first time the chart is seen
-
-	/** @type {import('./Tooltip.svelte').Tip | null} */
-	let tip = $state(null);
-	/** @param {{ label: string, value: number, overall: number }} row */
-	const tipLines = (row) =>
-		comparing ? [`${ageLabel}: ${row.value.toFixed(0)}%`, `All ages: ${row.overall.toFixed(0)}%`] : [`All ages: ${row.value.toFixed(0)}%`];
 </script>
 
 <figure class="chart" use:inview={() => (ready = true)}>
@@ -51,27 +52,30 @@
 		<p class="q">{question.question.replace(/^Q\d+\.\s*/, '')}</p>
 	</figcaption>
 
-	<ul class="bars" aria-label="{question.title}, {ageLabel}">
+	{#if linked}
+		<p class="linked-note">{linked.note}</p>
+	{/if}
+
+	<ul class="bars" aria-label="{question.title}, {linked ? linked.note : ageLabel}">
 		{#each rows as row, i (row.label)}
-			<!-- Focusable so the tooltip also shows from the keyboard -->
-			<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
-			<li
-				style:--i={i}
-				tabindex="0"
-				onpointerover={(e) => (tip = tipAtPointer(e, row.label, tipLines(row)))}
-				onpointermove={(e) => (tip = tipAtPointer(e, row.label, tipLines(row)))}
-				onpointerleave={(e) => clearsTip(e) && (tip = null)}
-				onfocus={(e) => (tip = tipAtElement(e.currentTarget, row.label, tipLines(row)))}
-				onblur={() => (tip = null)}
-			>
-				<span class="label">{row.label}</span>
-				<span class="track">
-					<span class="bar" style:width="{ready ? (row.value / max) * 100 : 0}%" style:background-color={row.color}></span>
-					{#if comparing}
-						<span class="marker" style:left="{(row.overall / max) * 100}%"></span>
-					{/if}
-				</span>
-				<span class="value">{row.value.toFixed(0)}%</span>
+			<li style:--i={i}>
+				<button
+					type="button"
+					class:active={selected.includes(row.label)}
+					class:dim={selected.length > 0 && !selected.includes(row.label)}
+					aria-pressed={selected.includes(row.label)}
+					disabled={!onselect || !!linked}
+					onclick={() => onselect?.(row.label)}
+				>
+					<span class="label">{row.label}</span>
+					<span class="track">
+						<span class="bar" style:width="{ready ? (row.value / max) * 100 : 0}%" style:background-color={row.color}></span>
+						{#if comparing && row.overall != null}
+							<span class="marker" style:left="{(row.overall / max) * 100}%"></span>
+						{/if}
+					</span>
+					<span class="value">{row.value.toFixed(0)}%</span>
+				</button>
 			</li>
 		{/each}
 	</ul>
@@ -83,7 +87,6 @@
 		{/if}
 		<span class="source">{CITY_SOURCE}</span>
 	</footer>
-	<Tooltip {tip} />
 </figure>
 
 <style>
@@ -116,16 +119,43 @@
 		display: grid;
 		gap: 0.6rem;
 	}
-	.bars li:focus-visible {
-		outline: 2px solid var(--accent);
-		outline-offset: 3px;
-		border-radius: 4px;
-	}
-	.bars li {
+	.bars button {
+		width: 100%;
 		display: grid;
 		grid-template-columns: minmax(7rem, 9.5rem) 1fr 3rem;
 		align-items: center;
 		gap: 0.75rem;
+		padding: 0.15rem 0.3rem;
+		margin: -0.15rem -0.3rem;
+		box-sizing: content-box;
+		border: 1.5px solid transparent;
+		border-radius: var(--wobble-sm, 6px);
+		background: none;
+		font: inherit;
+		color: inherit;
+		text-align: left;
+		cursor: pointer;
+		transition: opacity 250ms ease;
+	}
+	.bars button:disabled {
+		cursor: default;
+	}
+	.bars button:not(:disabled):hover,
+	.bars button.active {
+		border-color: var(--accent);
+	}
+	.bars button:focus-visible {
+		outline: 2px solid var(--accent);
+		outline-offset: 2px;
+	}
+	.bars button.dim {
+		opacity: 0.4;
+	}
+	.linked-note {
+		margin: -0.4rem 0 0;
+		font-size: 0.85rem;
+		line-height: 1.35;
+		color: color-mix(in srgb, var(--accent) 75%, var(--ink));
 	}
 	.label {
 		font-size: 0.875rem;
@@ -178,7 +208,7 @@
 		background: var(--fg);
 	}
 	@media (max-width: 480px) {
-		.bars li {
+		.bars button {
 			grid-template-columns: 1fr 2.75rem;
 			gap: 0.25rem 0.5rem;
 		}
@@ -188,7 +218,8 @@
 	}
 	@media (prefers-reduced-motion: reduce) {
 		.bar,
-		.marker {
+		.marker,
+		.bars button {
 			transition: none;
 		}
 	}

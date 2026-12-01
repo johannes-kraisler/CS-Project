@@ -7,6 +7,7 @@
 	import Interlude from '#lib/components/Interlude.svelte';
 	import ThirdSpaces from '#lib/components/ThirdSpaces.svelte';
 	import { CITY_SOURCE } from '#lib/sources.js';
+	import mhByBelonging from '#lib/data/mental-health-by-belonging.json';
 
 	/**
 	 * Scrollytelling storyboard: a sticky chart panel that changes as text steps scroll past
@@ -82,6 +83,65 @@
 
 	let mentalHealth = $derived(data.questions.find((/** @type {any} */ q) => q.id === 'mental_health'));
 	let belonging = $derived(data.questions.find((/** @type {any} */ q) => q.id === 'belonging'));
+
+	// Linked bar charts: clicking a bar in one chart shows the other question for that group.
+	// The City tables only cross mental health with belonging as Strong / Weak and for all ages
+	// (Table 1), so the linked view says "all ages" and groups belonging into strong and weak.
+	/** @typedef {{ chart: 'mh' | 'bel', label: string } | null} Pick */
+	let pick = $state(/** @type {Pick} */ (null));
+	$effect(() => {
+		age; // a new age step starts unlinked
+		pick = null;
+	});
+	const groupOf = (/** @type {string} */ label) => (/strong/i.test(label) ? 'strong' : 'weak');
+	const pctOf = (/** @type {number} */ n, /** @type {number} */ d) => (n / d) * 100;
+	/** @param {'mh' | 'bel'} chart @param {string} label */
+	const choose = (chart, label) =>
+		(pick =
+			pick?.chart === chart && (chart === 'mh' ? pick.label === label : groupOf(pick.label) === groupOf(label))
+				? null
+				: { chart, label });
+
+	/** Belonging (strong / weak) among people with the picked mental health rating. */
+	let belongingLinked = $derived.by(() => {
+		if (pick?.chart !== 'mh') return null;
+		const a = /** @type {{ label: string, counts: Record<string, number> }} */ (
+			mhByBelonging.answers.find((x) => x.label === pick?.label)
+		);
+		const strong = pctOf(a.counts.strong, a.counts.all);
+		const weak = pctOf(a.counts.weak, a.counts.all);
+		return {
+			note: `Torontonians of all ages with ${a.label.toLowerCase()} mental health`,
+			rows: [
+				{ label: 'Strong', value: strong, color: palettes.belonging[0] },
+				{ label: 'Weak', value: weak, color: palettes.belonging[3] }
+			],
+			noAnswer: 100 - strong - weak
+		};
+	});
+
+	/** Mental health among people with a strong or weak sense of belonging. */
+	let mentalHealthLinked = $derived.by(() => {
+		if (pick?.chart !== 'bel') return null;
+		const g = /** @type {'strong' | 'weak'} */ (groupOf(pick.label));
+		const rows = mhByBelonging.answers.map((a, i) => ({
+			label: a.label,
+			value: pctOf(a.counts[g], mhByBelonging.base[g]),
+			color: palettes.mental_health[i]
+		}));
+		return {
+			note: `Torontonians of all ages with a ${g} sense of belonging`,
+			rows,
+			noAnswer: 100 - rows.reduce((t, r) => t + r.value, 0)
+		};
+	});
+
+	let mhSelected = $derived(pick?.chart === 'mh' ? [pick.label] : []);
+	let belSelected = $derived(
+		pick?.chart === 'bel'
+			? belonging.answers.map((/** @type {any} */ a) => a.label).filter((/** @type {string} */ l) => groupOf(l) === groupOf(/** @type {string} */ (pick?.label)))
+			: []
+	);
 
 	/** @param {string} label */
 	const mhHeading = (label) => `People with ${label.toLowerCase()} mental health`;
@@ -176,8 +236,24 @@
 						{/key}
 					</p>
 					<div class="pair">
-						<BarChart question={mentalHealth} {age} {ageLabel} colors={palettes.mental_health} />
-						<BarChart question={belonging} {age} {ageLabel} colors={palettes.belonging} />
+						<BarChart
+							question={mentalHealth}
+							{age}
+							{ageLabel}
+							colors={palettes.mental_health}
+							selected={mhSelected}
+							onselect={(l) => choose('mh', l)}
+							linked={mentalHealthLinked}
+						/>
+						<BarChart
+							question={belonging}
+							{age}
+							{ageLabel}
+							colors={palettes.belonging}
+							selected={belSelected}
+							onselect={(l) => choose('bel', l)}
+							linked={belongingLinked}
+						/>
 					</div>
 				</div>
 			</div>
