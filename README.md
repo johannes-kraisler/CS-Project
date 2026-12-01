@@ -1,6 +1,9 @@
-# Wellbeing and Belonging in Toronto
+# Where do we belong?
 
-A scrollytelling website about mental health, sense of belonging and **Third Places** in Toronto,
+*How age, community space, and belonging impact mental health in Toronto, and places that can
+change this.*
+
+A scrollytelling website about wellbeing, sense of belonging and **Third Places** in Toronto,
 drawn in a hand-made "sketchbook" style. It is a University of Toronto course project.
 
 The story has two chapters:
@@ -20,7 +23,7 @@ The story has two chapters:
 
 - **Live website:** https://johannes-kraisler.github.io/CS-Project/
 - **Video:** _add link_
-- **Process book:** _add link_
+- **Process book:** _add link_ (colour-blindness checks are in `docs/process-book/colour-checks/`)
 
 ## Running it
 
@@ -34,6 +37,19 @@ npm run preview      # preview the build at http://localhost:4173/CS-Project/
 ```
 
 Type-check with `npx svelte-check --threshold error`.
+
+### Browser check
+
+`tests/browser-check.mjs` loads the production build in Chrome and Safari (WebKit) at desktop
+(1440×900) and phone (390×844) sizes. It reports console errors, failed requests and sideways
+scrolling, and at desktop size it also fills in the quiz and clicks a bar, a map dot and a bubble.
+Playwright is not a project dependency, so install it just for the check:
+
+```sh
+npm run build && npm run preview                     # in one terminal
+npm i --no-save playwright && npx playwright install chromium webkit
+node tests/browser-check.mjs                         # exits 1 if it finds problems
+```
 
 ### Deployment
 
@@ -65,16 +81,19 @@ Colours use the colour-blind-safe [Okabe-Ito](https://jfly.uni-koeln.de/color/) 
 │   │   └── +layout.js          # prerender the site as static HTML
 │   └── lib/
 │       ├── components/         # story sections and charts (Story, StudentStory, BarChart,
-│       │                       #   BelongingLines, SurveyBars, PlacesMap, PlaceCloud, …)
+│       │                       #   BelongingLines, SurveyBars, PlacesMap, PlaceCloud, Tooltip, …)
 │       ├── data/               # Chapter 01 figures (JSON) extracted from the City survey
 │       ├── styles/theme.css    # colour tokens, fonts and shared layout
+│       ├── sources.js          # source line shown under every chart
 │       └── survey0.js          # cleaning and grouping rules for the student survey
 ├── static/                     # files served as-is
 │   ├── survey_0.csv            # raw student survey (never edited; cleaned in survey0.js)
-│   ├── *_Weighted.xlsx         # City of Toronto Public Survey tables
+│   ├── *_Table1–6_Weighted.xlsx  # City of Toronto Public Survey tables
 │   ├── toronto-neighbourhoods.geojson
 │   └── *.jpg                   # images (Ray Oldenburg, Third Places illustration)
 ├── scripts/                    # Python scripts that turn the survey tables into src/lib/data/*.json
+├── tests/browser-check.mjs     # Chrome + Safari check of the production build
+├── docs/process-book/          # process book material (colour-blindness checks)
 ├── .github/workflows/          # GitHub Pages deployment
 ├── CLAUDE.md                   # project rules: story structure, data, design and writing style
 └── vite.config.js              # SvelteKit/Vite configuration
@@ -83,7 +102,7 @@ Colours use the colour-blind-safe [Okabe-Ito](https://jfly.uni-koeln.de/color/) 
 - **Code:** `src/`
 - **Data:** raw data in `static/`, processed Chapter 01 data in `src/lib/data/`, and the scripts
   that produce it in `scripts/`
-- **Process book:** _add link or file location_
+- **Process book:** _add link_; supporting material in `docs/process-book/`
 
 ## Data sources
 
