@@ -11,7 +11,7 @@
 	import PlaceCloud from '#lib/components/PlaceCloud.svelte';
 	import YourAnswers from '#lib/components/YourAnswers.svelte';
 	import Interlude from '#lib/components/Interlude.svelte';
-	import { cleanRow, COLUMNS, NOT_THIRD, PLACE_TYPES, VIEWS } from '#lib/survey0.js';
+	import { cleanRow, NOT_THIRD, PLACE_TYPES, VIEWS } from '#lib/survey0.js';
 	import { studentSource } from '#lib/sources.js';
 	import belongingByServices from '#lib/data/belonging-by-services.json';
 	/**
@@ -380,8 +380,6 @@
 			<div class="stage">
 				<div class="scene">
 					<BelongingLines
-						id="students-lines"
-						compact
 						title={lineScene === 'lines'
 							? 'Belonging and mental health trend among students'
 							: 'More time at their favourite place goes with a stronger sense of belonging'}
@@ -390,7 +388,6 @@
 							: 'Share of students who feel strongly or weakly connected, by hours a week at their favourite place'}
 						yLabel="% of students in group"
 						source={studentSource(rows.length)}
-						pickerLegend=""
 						points={lineScene === 'lines' ? mhPoints : hoursPoints}
 						bind:selected={
 							() => (lineScene === 'lines' ? mhSelected : hoursSelected),
@@ -444,7 +441,7 @@
 		<div class="graphic">
 			<div class="stage">
 				<div class="scene">
-					<PlaceCloud {rows} total={rows.length} column={COLUMNS.placeType} />
+					<PlaceCloud {rows} total={rows.length} />
 				</div>
 			</div>
 		</div>

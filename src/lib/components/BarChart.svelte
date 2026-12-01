@@ -10,11 +10,10 @@
 	 *     answers: { label: string, counts: Record<string, number> }[] },
 	 *   age: string,
 	 *   ageLabel: string,
-	 *   colors: string[],
-	 *   caption?: string[]
+	 *   colors: string[]
 	 * }}
 	 */
-	let { question, age, ageLabel, colors, caption = [] } = $props();
+	let { question, age, ageLabel, colors } = $props();
 
 	/** @param {number} count @param {string} group */
 	const pct = (count, group) => (count / question.base[group]) * 100;
@@ -76,17 +75,6 @@
 			</li>
 		{/each}
 	</ul>
-
-	{#if caption.length}
-		<div class="caption">
-			<p class="caption-head">Key findings</p>
-			<ul>
-				{#each caption as line}
-					<li>{line}</li>
-				{/each}
-			</ul>
-		</div>
-	{/if}
 
 	<footer>
 		<span>Don't know / no answer: {noAnswer.toFixed(0)}%</span>
@@ -167,30 +155,6 @@
 		text-align: right;
 		font-variant-numeric: tabular-nums;
 		font-weight: 600;
-	}
-	.caption {
-		padding: 0.75rem 0.9rem;
-		background: var(--track);
-		border-radius: 6px;
-		font-size: 0.85rem;
-		line-height: 1.45;
-	}
-	.caption-head {
-		margin: 0 0 0.35rem;
-		font-size: 0.7rem;
-		font-weight: 600;
-		letter-spacing: 0.06em;
-		text-transform: uppercase;
-		color: var(--muted);
-	}
-	.caption ul {
-		margin: 0;
-		padding-left: 1.1rem;
-		display: grid;
-		gap: 0.3rem;
-	}
-	.caption li {
-		display: list-item;
 	}
 	footer {
 		display: flex;

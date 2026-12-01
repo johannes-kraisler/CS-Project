@@ -57,6 +57,9 @@ added to `package.json`.
 | `src/lib/data/*.json` | Chapter 01 figures extracted from the City survey tables |
 | `src/lib/styles/theme.css` | Colour tokens, fonts and the shared scrollytelling layout |
 | `static/` | `survey_0.csv`, the City survey Excel tables, the neighbourhood GeoJSON and images |
+| `scripts/` | `extract_*.py` build the City JSON from the Excel tables; `export_clean_data.mjs` (`npm run export-data`) writes `data/clean/` |
+| `data/` | `DATA_DICTIONARY.md` (every field, type and cleaning rule) and the exported clean data |
+| `analysis/claims_check.mjs` | `npm run check-claims`: recomputes every number on the page and prints PASS or FAIL. Run it after changing page text or data |
 
 ## Story structure and scroll behaviour
 

@@ -11,11 +11,10 @@
 	 * Recomputes over whatever rows it is given (the story passes the filtered subset).
 	 * @type {{
 	 *   rows: import('#lib/survey0.js').Response[],
-	 *   total: number,
-	 *   column: string
+	 *   total: number
 	 * }}
 	 */
-	let { rows, total, column } = $props();
+	let { rows, total } = $props();
 	let popped = $state(false); // bubbles pop in, largest first, the first time the cloud is seen
 
 	const W = 760;
