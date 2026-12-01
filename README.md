@@ -23,7 +23,7 @@ The story has two chapters:
 
 - **Live website:** https://johannes-kraisler.github.io/CS-Project/
 - **Video:** _add link_
-- **Process book:** _add link_ (colour-blindness checks are in `docs/process-book/colour-checks/`)
+- **Process book:** [_add link_ (colour-blindness checks are in `docs/process-book/colour-checks/`)](https://docs.google.com/document/d/1RZtR1VfwMnSE_NJVpnt4HA43cE_6OzKDwV5oTQfj_T8/edit?usp=sharing)
 
 ## Running it
 
