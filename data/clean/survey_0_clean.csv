@@ -1,0 +1,26 @@
+id,mentalHealth,connection,placeName,placeType,hours,hasPlace,loneliness,age,created,x,y
+1,Good,3,New Acropolis,Club or community group,5–8 hours,Yes,7,26–35,2026-11-04 18:10:24,-79.325123485,43.682838
+2,Poor,2,no,Not a Third Place,Less than 3 hours,No,9,18–25,2026-11-04 19:26:42,-79.389875,43.66678
+3,Good,4,Madison Pub,"Pub, bar, café",3–5 hours,Yes,6,18–25,2026-11-04 19:27:14,-79.402719872,43.667726322
+4,Excellent,5,My house,Not a Third Place,More than 8 hours,Yes,1,18–25,2026-11-04 19:27:41,-79.491493492,43.626710513
+5,Good,5,Brennan hall,Campus social space,More than 8 hours,Yes,6,18–25,2026-11-04 19:27:47,-79.389683461,43.666398375
+6,Very good,5,Friends houses,Friend's place,3–5 hours,Yes,3,18–25,2026-11-04 19:27:59,-79.358158722,43.744353712
+7,Excellent,3,Hart House,Campus social space,Less than 3 hours,No,3,18–25,2026-11-04 19:28:05,-79.395654943,43.664611352
+8,Good,3,Cats eye,Campus social space,Less than 3 hours,Yes,6,18–25,2026-11-04 19:28:18,-79.389850782,43.666775946
+9,Good,4,The Bar,"Pub, bar, café",5–8 hours,Yes,3,18–25,2026-11-04 19:28:19,-79.405115032,43.65733742
+10,Excellent,3,Church,Religious space,Less than 3 hours,No,2,18–25,2026-11-04 19:28:21,-79.728881906,43.594346167
+11,Good,4,Gym,Gym or rec centre,5–8 hours,Yes,5,18–25,2026-11-04 19:28:22,-79.4451608,43.770991138
+12,Very good,3,Cafe,"Pub, bar, café",3–5 hours,Yes,5,18–25,2026-11-04 19:28:24,-79.386608655,43.66926983
+13,Good,1,Library,Not a Third Place,3–5 hours,Yes,1,18–25,2026-11-04 19:28:42,-79.395763928,43.670180396
+14,Good,2,Parks,Park or outdoors,Less than 3 hours,No,7,18–25,2026-11-04 19:28:45,-79.708952287,43.486028255
+15,Fair,2,Sports,Gym or rec centre,More than 8 hours,Yes,6,18–25,2026-11-04 19:28:53,-79.397124668,43.667137964
+16,Fair,4,Dining hall,Campus social space,More than 8 hours,Yes,5,18–25,2026-11-04 19:29:44,-79.402169854,43.662291353
+17,Good,4,Bahen centre of information of technology,Not a Third Place,More than 8 hours,No,1,18–25,2026-11-04 19:30:09,-79.396841332,43.659621629
+18,Excellent,4,Athletic Center,Gym or rec centre,More than 8 hours,No,1,18–25,2026-11-04 19:30:13,-79.401099195,43.662750756
+19,Excellent,4,Cool events,Events,Less than 3 hours,No,4,18–25,2026-11-04 19:33:57,-79.359835316,43.649998064
+20,Fair,1,Queens park,Park or outdoors,Less than 3 hours,No,7,26–35,2026-11-04 22:18:52,-79.392347995,43.665002428
+21,Excellent,4,Friends’ place,Friend's place,Less than 3 hours,No,8,26–35,2026-11-04 22:18:57,-79.244501265,43.860567031
+22,Fair,3,French Club,Club or community group,3–5 hours,Yes,1,26–35,2026-11-04 22:18:57,-79.399577996,43.705571639
+23,Good,4,World of warcraft,Not a Third Place,3–5 hours,No,1,36 or older,2026-11-04 22:19:12,-79.3958541,43.6602302
+24,Fair,1,School,Not a Third Place,5–8 hours,Yes,7,36 or older,2026-11-04 22:22:50,-79.395873616,43.660453514
+25,Fair,1,Home,Not a Third Place,Less than 3 hours,No,7,18–25,2026-11-04 22:25:00,-79.390728528,43.656768836

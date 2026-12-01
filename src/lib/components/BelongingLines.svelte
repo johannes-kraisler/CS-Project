@@ -5,20 +5,14 @@
 	import Tooltip, { clearsTip, tipAtElement, tipAtPointer } from './Tooltip.svelte';
 	/**
 	 * Two lines across the categories of one question: % with a strong and % with a weak sense
-	 * of belonging in each category. The viewer picks a category (buttons or clicking the chart)
-	 * to highlight it and see a plain-language summary.
+	 * of belonging in each category. The viewer picks a category (clicking or Tab + Enter on the
+	 * chart) to highlight it and see a plain-language summary.
 	 * @type {{
-	 *   id: string,
 	 *   title: string,
 	 *   intro: string,
-	 *   pickerLegend: string,
 	 *   points: { label: string, n: number, strong: number, weak: number }[],
 	 *   heading: (label: string) => string,
-	 *   initial?: string,
 	 *   selected?: string,
-	 *   compact?: boolean,
-	 *   caption?: string[],
-	 *   footer?: string,
 	 *   yMax?: number,
 	 *   yTicks?: number[],
 	 *   nouns?: [string, string],
@@ -32,17 +26,11 @@
 	 * }}
 	 */
 	let {
-		id,
 		title,
 		intro,
-		pickerLegend,
 		points,
 		heading,
-		initial,
-		selected = $bindable(initial ?? points[points.length - 1].label),
-		compact = false,
-		caption = [],
-		footer = '',
+		selected = $bindable(points[points.length - 1].label),
 		yMax = 90,
 		yTicks = [0, 20, 40, 60, 80],
 		nouns = ['person', 'people'],
@@ -297,25 +285,11 @@
 	});
 </script>
 
-<figure class="chart" class:compact class:drawn class:leaving use:inview={() => (drawn = true)}>
+<figure class="chart" class:drawn class:leaving use:inview={() => (drawn = true)}>
 	<figcaption>
 		<h2>{shownTitle}</h2>
 		{#if shownIntro}<p class="q">{shownIntro}</p>{/if}
 	</figcaption>
-
-	{#if !compact}
-	<fieldset class="picker">
-		<legend>{pickerLegend}</legend>
-		<div class="options">
-			{#each points as p (p.label)}
-				<label class:active={selected === p.label}>
-					<input type="radio" name="{id}-pick" value={p.label} bind:group={selected} />
-					{p.label}
-				</label>
-			{/each}
-		</div>
-	</fieldset>
-	{/if}
 
 	<div class="plot">
 		<svg
@@ -451,21 +425,6 @@
 			{/if}
 		</p>
 	</div>
-
-	{#if caption.length && !compact}
-		<div class="caption">
-			<p class="caption-head">Key findings</p>
-			<ul>
-				{#each caption as line}
-					<li>{line}</li>
-				{/each}
-			</ul>
-		</div>
-	{/if}
-
-	{#if footer && !compact}
-		<footer>{footer}</footer>
-	{/if}
 
 	{#if source}
 		<footer>{source}</footer>
@@ -661,49 +620,6 @@
 		font-size: 13px;
 		font-weight: 600;
 	}
-	.picker {
-		border: 0;
-		margin: 0;
-		padding: 0;
-	}
-	.picker legend {
-		padding: 0;
-		margin-bottom: 0.5rem;
-		font-size: 0.8rem;
-		font-weight: 600;
-		color: var(--muted);
-	}
-	.options {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0.4rem;
-	}
-	.options label {
-		padding: 0.4rem 0.85rem;
-		border: 1px solid var(--line);
-		border-radius: 999px;
-		background: var(--surface);
-		cursor: pointer;
-		font-size: 0.85rem;
-	}
-	.options label:hover {
-		border-color: var(--accent);
-	}
-	.options label.active {
-		background: var(--accent);
-		border-color: var(--accent);
-		color: var(--bg);
-		font-weight: 600;
-	}
-	.options label:has(input:focus-visible) {
-		outline: 2px solid var(--accent);
-		outline-offset: 2px;
-	}
-	.options input {
-		position: absolute;
-		opacity: 0;
-		pointer-events: none;
-	}
 	.summary {
 		--band: var(--bad-2);
 		display: grid;
@@ -776,27 +692,6 @@
 		.sbar-fill {
 			transition: none;
 		}
-	}
-	.caption {
-		padding: 0.75rem 0.9rem;
-		background: var(--track);
-		border-radius: 6px;
-		font-size: 0.85rem;
-		line-height: 1.45;
-	}
-	.caption-head {
-		margin: 0 0 0.35rem;
-		font-size: 0.7rem;
-		font-weight: 600;
-		letter-spacing: 0.06em;
-		text-transform: uppercase;
-		color: var(--muted);
-	}
-	.caption ul {
-		margin: 0;
-		padding-left: 1.1rem;
-		display: grid;
-		gap: 0.3rem;
 	}
 	footer {
 		font-size: 0.75rem;

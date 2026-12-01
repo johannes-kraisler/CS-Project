@@ -8,13 +8,13 @@
 	/**
 	 * Full-screen numbered chapter title. Its parts rise in one after another when it scrolls into view.
 	 * `data-chapter` lets the progress HUD know which chapter the reader is in.
-	 * `hook` (optional) is shown instead of the deck as a big statement whose words get highlighted
-	 * one after another once the opener is in view.
+	 * `hook` is a big statement whose words get highlighted one after another once the opener is
+	 * in view.
 	 * `highlight` picks which hook words get the yellow highlighter (see WordReveal).
 	 * `source` (optional) adds a small "Data:" reference under the hook, linked to `source.href`.
-	 * @type {{ number: string, title: string, deck?: string, hook?: string, highlight?: 'all' | 'last-line' | 'none', source?: { text: string, href: string } }}
+	 * @type {{ number: string, title: string, hook: string, highlight?: 'all' | 'last-line' | 'none', source?: { text: string, href: string } }}
 	 */
-	let { number, title, deck = '', hook = '', highlight = 'last-line', source } = $props();
+	let { number, title, hook, highlight = 'last-line', source } = $props();
 
 	const reveal = new Tween(0, { duration: 2400, easing: cubicInOut });
 
@@ -47,11 +47,7 @@
 	<svg class="rule" viewBox="0 0 220 24" aria-hidden="true">
 		<path pathLength="1" d="M4 15 C 30 4, 52 22, 80 12 S 130 4, 156 14 S 200 18, 216 8" />
 	</svg>
-	{#if hook}
-		<p class="deck hook"><WordReveal text={hook} progress={reveal.current} start={0} end={1} {highlight} /></p>
-	{:else}
-		<p class="deck">{deck}</p>
-	{/if}
+	<p class="deck hook"><WordReveal text={hook} progress={reveal.current} start={0} end={1} {highlight} /></p>
 	{#if source}
 		<p class="source">
 			Data: <a href={source.href} target="_blank" rel="noopener noreferrer">{source.text}</a>

@@ -4,9 +4,10 @@
 
 	/**
 	 * A number that counts up to `value` when it first appears, and tweens when `value` changes.
-	 * @type {{ value: number, duration?: number, decimals?: number }}
+	 * @type {{ value: number }}
 	 */
-	let { value, duration = 1400, decimals = 0 } = $props();
+	let { value } = $props();
+	const DURATION = 1400; // ms
 
 	let shown = $state(0);
 
@@ -20,7 +21,7 @@
 		const t0 = performance.now();
 		let id = 0;
 		const tick = (/** @type {number} */ now) => {
-			const t = Math.min(1, (now - t0) / duration);
+			const t = Math.min(1, (now - t0) / DURATION);
 			const eased = 1 - Math.pow(1 - t, 4);
 			shown = from + (to - from) * eased;
 			if (t < 1) id = requestAnimationFrame(tick);
@@ -30,7 +31,7 @@
 	});
 </script>
 
-<span class="num">{shown.toFixed(decimals)}</span>
+<span class="num">{shown.toFixed(0)}</span>
 
 <style>
 	.num {
